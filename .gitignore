@@ -1,0 +1,9 @@
+# Local build / download artifacts (distributed via GitHub Releases, never committed to Git)
+build/
+dist/
+downloads/
+*.tar.xz
+*.tar.gz
+*.tar.zst
+*.tmp
+.DS_Store

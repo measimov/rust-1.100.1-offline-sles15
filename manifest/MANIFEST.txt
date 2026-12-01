@@ -1,0 +1,70 @@
+================================================================================
+Rust 1.100.1 (LLVM 23.1.5) Offline Toolchain Bundle Manifest
+Target Platform: x86_64 SLES 15 SP7 (glibc 2.38)
+================================================================================
+
+1. Toolchain Summary
+--------------------
+Rust Release      : 1.100.1 (20ddd0171 2026-11-25)
+Dist Date         : 2026-11-27
+Git Commit        : 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+Target Triple     : x86_64-unknown-linux-gnu
+Bundled LLVM      : 23.1.5 (rust-lang/llvm-project @ 0a5579eb649d3634a9c30ac873300cc2944fa070)
+Cargo             : 1.100.1 (3acc79c0c 2026-11-05)
+Clippy            : 0.1.100 (20ddd01716 2026-11-25)
+Rustfmt           : 1.11.0-stable (20ddd01716 2026-11-25)
+rust-analyzer     : 1.100.1 (20ddd01 2026-11-25)
+rustup-init       : 1.29.3 (edbc831ce 2026-11-02)
+
+2. Bundled Upstream Artifacts (Unmodified)
+------------------------------------------
+[1] packages/rust-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+    URL    : https://static.rust-lang.org/dist/2026-11-27/rust-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+    Size   : 211,183,400 bytes (~201.4 MiB)
+    SHA256 : cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
+    Included components:
+      - rustc (with rustdoc, rust-gdb, rust-gdbgui, rust-lldb, rust-lld, libLLVM 23.1.5)
+      - rust-std-x86_64-unknown-linux-gnu
+      - cargo
+      - clippy-preview (cargo-clippy, clippy-driver)
+      - rustfmt-preview (rustfmt, cargo-fmt)
+      - rust-analyzer-preview (rust-analyzer)
+      - llvm-tools-preview (llvm-ar, llvm-as, llvm-cov, llvm-dis, llvm-link, llvm-nm,
+                            llvm-objcopy, llvm-objdump, llvm-profdata, llvm-readobj,
+                            llvm-size, llvm-strip, llc, opt, llubi)
+      - llvm-bitcode-linker-preview
+      - rust-docs
+      - rust-docs-json-preview
+      - rust-analysis-x86_64-unknown-linux-gnu
+
+[2] packages/rust-src-1.100.1.tar.xz
+    URL    : https://static.rust-lang.org/dist/2026-11-27/rust-src-1.100.1.tar.xz
+    Size   : 5,942,796 bytes (~5.7 MiB)
+    SHA256 : 7fa2b6310c255785f6567c5745b38a7c75070703f777d0c8c53a867019b31128
+    Included components:
+      - rust-src (Rust standard library source code for rust-analyzer / -Zbuild-std)
+
+[3] packages/rustup-init
+    URL    : https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+    Size   : 21,347,088 bytes (~20.4 MiB)
+    SHA256 : b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+    Purpose: Optional offline rustup 1.29.3 installation (--mode rustup)
+
+[4] packages/channel-rust-1.100.1.toml
+    URL    : https://static.rust-lang.org/dist/channel-rust-1.100.1.toml
+    Size   : 893,976 bytes (~873 KiB)
+    SHA256 : 5b7037aed7436905b9c8ebc5af92554df9e045408a294a8f08f216ff7687d273
+    Purpose: Official upstream release channel manifest for provenance auditing
+
+3. SLES 15 SP7 (x86_64, glibc 2.38) Binary Compatibility Audit
+--------------------------------------------------------------
+Audited ELF files : 37 (all executables & shared objects including rustup-init)
+ELF Architectures : Advanced Micro Devices X86-64
+Max GLIBC symbol  : GLIBC_2.17 (target SLES 15 SP7 provides glibc 2.38 -> PASS)
+Max GLIBCXX symbol: none (C++ runtime statically linked -> zero libstdc++ version risk)
+Max GCC symbol    : GCC_4.2.0
+Shared libraries  :
+  System base libs: ld-linux-x86-64.so.2, libc.so.6, libdl.so.2, libgcc_s.so.1,
+                    libm.so.6, libpthread.so.0, librt.so.1, libz.so.1
+  Bundled libs    : libLLVM.so.23.1-rust-1.100.1-stable, librustc_driver-4f6ebaf8368ebbbd.so
+Result            : PASS
