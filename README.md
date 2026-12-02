@@ -23,13 +23,15 @@
 
 前往本仓库的 **[Releases 页面](https://github.com/measimov/rust-1.100.1-offline-sles15/releases)**，下载以下附件并传入离线机器：
 
-- `rust-1.100.1-llvm-23.1.5-x86_64-sles15sp7-offline.tar.xz`（约 228 MiB，单文件完整离线安装包）
+- `rust-1.100.1-llvm-23.1.5-x86_64-sles15sp7-offline.tar.xz`（约 213.4 MiB，单文件完整 Rust 工具链离线包）
+- `rust-1.100.1-common-crates-offline.tar.xz`（约 89 MiB，**915 个** 5 大领域常用第三方 crate 离线 vendor 套件）
 - `SHA256SUMS`（安装包整体校验文件）
+- `MANIFEST.txt` / `CRATES_INDEX.txt`（工具链审计清单与全量离线 crate 版本索引）
 
-在离线机器上先校验文件完整性再解压：
+在离线机器上先校验文件完整性再解压（如仅下载了其中一个包，可加 `--ignore-missing`）：
 
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 tar -xJf rust-1.100.1-llvm-23.1.5-x86_64-sles15sp7-offline.tar.xz
 cd rust-1.100.1-llvm-23.1.5-x86_64-sles15sp7-offline
 ```
@@ -128,8 +130,31 @@ LLVM version: 23.1.5
 2. **IDE / `rust-analyzer` 离线配置**
    - `env.sh` 与 `env-offline.sh` 已自动导出 `RUST_SRC_PATH`，`rust-analyzer` 可直接离线跳转标准库源码；
    - 若使用 VS Code Remote-SSH，将 `rust-analyzer.server.path` 指向安装后的 `rust-analyzer` 路径（如 `~/.local/rust-1.100.1/bin/rust-analyzer` 或 `~/.cargo/bin/rust-analyzer`）即可避免插件联网下载。
-3. **离线项目依赖（Crates）**
-   - 本包提供完整 Rust 工具链本身；若业务项目依赖外部 crates，可在联网机器执行 `cargo vendor` 生成 `vendor/` 与 `.cargo/config.toml` 后一同带入离线机，并使用 `cargo build --offline`。
+3. **常用第三方 Crate 离线套件（915 个包，覆盖 5 大领域）**
+   - 直接下载 Release 中的 `rust-1.100.1-common-crates-offline.tar.xz` 并解压安装，即可让任意新建 Rust 项目**无需联网、无需提前准备 `Cargo.lock`**，直接运行 `cargo build --offline` / `cargo test --offline`：
+     ```bash
+     tar -xJf rust-1.100.1-common-crates-offline.tar.xz
+     cd rust-1.100.1-common-crates-offline
+
+     # 当前用户安装（默认装到 ~/.cargo/offline-vendor 并自动配置 ~/.cargo/config.toml）
+     bash install-crates.sh
+
+     # 或系统级多用户共享安装（装到 /opt/rust-crates-vendor，各用户再执行 --config-only）
+     sudo bash install-crates.sh --system
+     bash install-crates.sh --config-only --dest /opt/rust-crates-vendor
+
+     # 断网新建项目端到端编译验证（加 --full 可一次编译 5 大领域代表 crate）
+     bash verify-crates.sh --env ~/.local/rust-1.100.1/env.sh
+     bash verify-crates.sh --full --env ~/.local/rust-1.100.1/env.sh
+     ```
+   - **涵盖 5 大领域（共 205 个精选顶层 crate，含传递依赖共 915 个包）**：
+     - **通用基础**：`serde` / `serde_json` / `toml` / `serde_yaml` / `config` / `figment`、`tokio` / `futures` / `rayon` / `crossbeam` / `parking_lot` / `dashmap` / `moka`、`clap` / `indicatif` / `dialoguer` / `tabled`、`anyhow` / `thiserror (1 & 2)` / `eyre` / `miette`、`tracing` / `tracing-subscriber` / `log` / `env_logger`、`regex` / `chrono` / `time` / `jiff` / `rand (0.8 & 0.9 & 0.10)` / `uuid` / `itertools` / `bytes`、`flate2` / `tar` / `zip` / `zstd` / `lz4_flex`、`sha2` / `blake3` / `aes-gcm` / `ed25519-dalek` / `jsonwebtoken`、`nix` / `rustix` / `libc` / `sysinfo` / `tempfile` / `walkdir` 等
+     - **Web / HTTP / RPC**：`axum` / `axum-extra`、`hyper` / `tower` / `tower-http`、`reqwest (0.12 & 0.13, rustls)` / `ureq`、`rustls (ring)` / `tokio-rustls`、`tokio-tungstenite`、`tonic` / `tonic-prost` / `prost` / `hickory-resolver` / `url` / `http` / `validator`
+     - **数据库与缓存**：`sqlx (postgres/mysql/sqlite + rustls-ring)`、`rusqlite (0.40 & 0.43, bundled)`、`redis`、`deadpool` / `deadpool-postgres` / `deadpool-redis` / `deadpool-sqlite`、`tokio-postgres`、`r2d2` / `r2d2_sqlite`、`sea-query`、`redb`
+     - **数据处理与解析**：`csv`、`nom` / `winnow` / `pest` / `chumsky`、`ndarray` / `nalgebra` / `statrs` / `petgraph`、`bincode (1 & 2 & 3)` / `rmp-serde` / `postcard` / `ciborium`、`quick-xml` / `roxmltree` / `scraper`、`calamine` / `rust_xlsxwriter`、`image`、`arrow` / `parquet`
+     - **测试 / 基准 / 过程宏**：`syn (2 & 3)` / `quote` / `proc-macro2` / `darling`、`criterion`、`proptest` / `quickcheck`、`pretty_assertions` / `rstest` / `mockall` / `wiremock` / `assert_cmd` / `predicates` / `insta` / `fake` / `serial_test` / `test-log`
+   - 完整 915 个离线 crate 精确版本号索引见 [manifest/CRATES_INDEX.txt](manifest/CRATES_INDEX.txt)（安装后亦保存在 `~/.cargo/offline-vendor.index.txt`，离线开发时可直接 `grep` 查询可用版本）。
+   - 若某项目需要本套件之外的额外 crate，可在联网机执行 `cargo vendor` 后补充带入离线机。
 4. **二进制兼容性审计结果**
    - 详见 [manifest/MANIFEST.txt](manifest/MANIFEST.txt)（使用 [scripts/audit-elf.py](scripts/audit-elf.py) 对包内全部 37 个 ELF 逐一扫描，最高 `GLIBC_2.17 <= 2.38`，无 `libstdc++` 版本依赖）。
 
@@ -154,10 +179,14 @@ bash uninstall.sh --mode rustup --purge-rustup
 
 ## 六、可复现构建（在线机器）
 
-本仓库仅托管脚本与清单（不含大体积二进制），可在任意联网 Linux 机器上复现构建完整离线包：
+本仓库仅托管脚本、种子依赖清单与审计文件（不含大体积二进制），可在任意联网 Linux 机器上复现构建完整离线包：
 
 ```bash
+# 1. 构建 Rust 1.100.1 工具链离线包
 bash scripts/build-bundle.sh
+
+# 2. 构建 5 大领域常用第三方 crate 离线包（使用 crates-seed/Cargo.toml + Cargo.lock）
+bash scripts/build-crates-bundle.sh
 ```
 
-脚本会按固定 SHA-256 从 `static.rust-lang.org` 下载并校验全部官方组件，在 `dist/` 下生成 `.tar.xz` 离线包及 `SHA256SUMS`。
+脚本会按固定校验值生成 `dist/` 下的 `.tar.xz` 离线包及 `SHA256SUMS`。
