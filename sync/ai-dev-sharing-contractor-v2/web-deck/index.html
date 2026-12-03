@@ -1,842 +1,410 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>从写代码的人，进化为工程总包商（高维通用 · 小人动画版）</title>
-<style>
-:root {
-  --bg: #FFFFFF;
-  --pale: #F6F7F9;
-  --line: #E4E7EC;
-  --line-strong: #CBD2DC;
-  --ink: #181C22;
-  --body: #47505E;
-  --muted: #848E9C;
-  --red: #C7000B;
-  --red-tint: #FDF2F3;
-  --green: #1E7E34;
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>从写代码的人，进化为工程总包商 · 10 分钟全动画放映版</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #111622;
+      --surface2: #171f30;
+      --line: #253047;
+      --ink: #f8fafc;
+      --body: #cbd5e1;
+      --muted: #8b9bb4;
+      --red: #e61c24;
+      --red-core: #c7000b;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --font: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "Noto Sans Mono CJK SC", "DejaVu Sans Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; background: var(--bg); color: var(--ink);
+      font-family: var(--font); overflow: hidden; user-select: none;
+    }
+    .app {
+      height: 100vh; display: flex; flex-direction: column;
+    }
+    /* Top minimalist cinema chrome */
+    .topbar {
+      height: 52px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(11,14,20,0.92); border-bottom: 1px solid var(--line); flex-shrink: 0; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .brand-tag {
+      background: var(--red-core); color: #fff; font-family: var(--mono); font-size: 12px;
+      font-weight: 800; padding: 3px 9px; border-radius: 6px; letter-spacing: .06em; flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-meta {
+      font-family: var(--mono); font-size: 12px; color: var(--muted); flex-shrink: 0;
+    }
+    .dl-links {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: border-color .15s, background .15s, transform .1s;
+    }
+    .btn:hover { border-color: var(--cyan); background: var(--surface2); }
+    .btn:active { transform: scale(0.97); }
+    .btn-red { background: var(--red-core); border-color: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red); border-color: #ff6b70; }
+    .btn-active { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.12); }
 
-  --d-bg: #0B0E14;
-  --d-surf: #151B26;
-  --d-line: #242D3D;
-  --d-line-strong: #384459;
-  --d-ink: #F8FAFC;
-  --d-body: #CBD5E1;
-  --d-muted: #7C8BA1;
-  --d-red: #FF4D54;
-  --d-red-core: #E61C24;
-  --d-green: #4ADE80;
+    /* Main stage + optional transcript drawer */
+    .main {
+      flex: 1; min-height: 0; display: flex; position: relative;
+      background: radial-gradient(circle at 50% 42%, #131926 0%, #07090d 72%);
+    }
+    .stage-wrap {
+      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+      padding: 14px 20px; position: relative;
+    }
+    .cinema-box {
+      position: relative; width: 100%; max-width: calc((100vh - 156px) * 16 / 9);
+      aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--line); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    }
+    video {
+      width: 100%; height: 100%; display: block; object-fit: contain; background: #000;
+    }
+    /* One-click Sound-On Theater Start Curtain */
+    .start-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: rgba(7, 9, 13, 0.56); backdrop-filter: blur(4px);
+      cursor: pointer; z-index: 5; transition: opacity .25s;
+    }
+    .start-overlay.hidden { opacity: 0; pointer-events: none; }
+    .start-pill {
+      display: inline-flex; align-items: center; gap: 12px; padding: 16px 34px;
+      background: var(--red-core); border: 2px solid rgba(255,255,255,0.85);
+      border-radius: 999px; color: #fff; font-size: 20px; font-weight: 900;
+      box-shadow: 0 12px 42px rgba(230,28,36,0.55);
+      transition: transform .15s;
+    }
+    .start-overlay:hover .start-pill { transform: scale(1.04); background: var(--red); }
+    .start-sub { font-size: 14px; color: var(--body); font-weight: 600; }
 
-  --sans: 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', -apple-system, sans-serif;
-  --mono: 'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', Consolas, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #07090D; color: var(--ink); font-family: var(--sans); user-select: none; }
-#app { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
-#stage-viewport { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 14px 14px 66px 14px; }
-body.notes-open #stage-viewport { padding-right: 416px; }
-body.is-fs #stage-viewport { padding: 0; }
-body.is-fs #dock { opacity: 0; pointer-events: none; transition: opacity .25s; }
-body.is-fs:hover #dock { opacity: 0.96; pointer-events: auto; }
+    /* Right collapsible live dialogue transcript drawer */
+    .drawer {
+      width: 370px; background: rgba(13,17,26,0.96); border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width .2s, opacity .2s;
+    }
+    .drawer.closed { width: 0; border-left: none; overflow: hidden; opacity: 0; }
+    .drawer-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-head h3 { font-size: 14px; font-weight: 800; color: var(--cyan); }
+    .drawer-list {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .cue-item {
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.03);
+      border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .cue-item:hover { background: rgba(255,255,255,0.07); }
+    .cue-item.active {
+      background: rgba(56,189,248,0.12); border-color: var(--cyan);
+    }
+    .cue-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; margin-bottom: 4px;
+    }
+    .cue-ts { font-family: var(--mono); color: var(--muted); font-weight: 700; }
+    .cue-txt { font-size: 13.5px; line-height: 1.5; color: var(--body); }
+    .cue-item.active .cue-txt { color: #fff; font-weight: 600; }
 
-#deck-canvas { width: 1920px; height: 1080px; background: var(--d-bg); position: relative; transform-origin: center center; box-shadow: 0 28px 90px rgba(0,0,0,0.58); overflow: hidden; flex-shrink: 0; }
-.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; }
-.slide.active { display: block; }
-.slide.theme-light { background: var(--bg); color: var(--ink); }
-.slide.theme-dark { background: var(--d-bg); color: var(--d-ink); background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 48px 48px; }
-
-.full-video { width: 1920px; height: 1080px; display: block; object-fit: cover; background: var(--d-bg); }
-.intro-hud { position: absolute; right: 32px; bottom: 14px; display: flex; align-items: center; gap: 10px; background: rgba(11,14,20,0.82); backdrop-filter: blur(10px); border: 1px solid var(--d-line-strong); padding: 6px 12px; border-radius: 10px; }
-.intro-status { font-size: 16px; font-weight: 700; color: var(--d-red); margin-right: 4px; }
-.intro-status.ended { color: var(--d-green); }
-.intro-btn { font-family: var(--sans); font-size: 15px; font-weight: 700; color: var(--d-body); background: var(--d-surf); border: 1px solid var(--d-line-strong); padding: 4px 11px; border-radius: 7px; cursor: pointer; }
-.intro-btn:hover { color: #fff; border-color: #fff; }
-
-.s-head { position: absolute; left: 96px; right: 96px; top: 44px; }
-.s-top-row { display: flex; justify-content: space-between; align-items: center; height: 32px; margin-bottom: 14px; }
-.s-eyebrow { font-size: 24px; font-weight: 700; color: var(--muted); }
-.theme-dark .s-eyebrow { color: var(--d-muted); }
-.s-title-row { display: flex; align-items: center; gap: 24px; min-height: 92px; }
-.s-bar { width: 8px; height: 82px; background: var(--red); flex-shrink: 0; }
-.theme-dark .s-bar { background: var(--d-red-core); }
-.s-title { font-size: 39px; font-weight: 800; color: var(--ink); line-height: 1.22; }
-.theme-dark .s-title { color: var(--d-ink); }
-.s-line { height: 2px; background: var(--line); margin-top: 18px; }
-.theme-dark .s-line { background: var(--d-line); }
-
-.act-tracker { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600; }
-.act-tracker.light .act-item { color: var(--muted); }
-.act-tracker.light .act-item.active { color: var(--red); font-weight: 800; }
-.act-tracker.light .act-sep { color: var(--line-strong); }
-.act-tracker.dark .act-item { color: var(--d-muted); }
-.act-tracker.dark .act-item.active { color: var(--d-red); font-weight: 800; }
-.act-tracker.dark .act-sep { color: var(--d-line-strong); }
-
-.s-stage { position: absolute; left: 96px; top: 248px; width: 1728px; height: 712px; }
-.motion-stage { display: flex; align-items: center; justify-content: center; }
-.cinema-frame { width: 1728px; height: 712px; border-radius: 16px; overflow: hidden; box-shadow: 0 22px 54px rgba(11,14,20,0.22); border: 1.5px solid #1E2636; background: #0E121A; }
-.stage-video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0E121A; }
-.motion-foot-hud { position: absolute; left: 96px; bottom: 22px; display: flex; align-items: center; gap: 16px; }
-.motion-status { font-size: 22px; font-weight: 700; color: var(--red); }
-.motion-status.ended { color: var(--green); }
-.hud-replay { font-family: var(--sans); font-size: 20px; font-weight: 700; color: var(--body); background: #fff; border: 1.5px solid var(--line-strong); padding: 4px 14px; border-radius: 6px; cursor: pointer; }
-.hud-replay:hover { border-color: var(--ink); color: var(--ink); }
-
-.s-page-num { position: absolute; right: 96px; bottom: 26px; font-family: var(--mono); font-size: 22px; color: var(--muted); }
-.theme-dark .s-page-num { color: var(--d-muted); }
-
-.red { color: var(--red); } .green { color: var(--green); } .muted { color: var(--muted); }
-.d-ink { color: var(--d-ink); } .d-body { color: var(--d-body); } .d-muted { color: var(--d-muted); } .d-red { color: var(--d-red); }
-.bold { font-weight: 800; } .strong { font-weight: 700; }
-.mono { font-family: var(--mono); } .red-bg { background: var(--red); } .red-core-bg { background: var(--d-red-core); } .gray-bg { background: var(--line-strong); } .d-gray-bg { background: var(--d-line-strong); }
-.v-rule { background: var(--line); width: 2px; height: 100%; }
-.v-rule.d-rule { background: var(--d-line); }
-.h-rule { height: 2px; background: var(--line); margin: 48px 0; }
-.pl { padding-left: 68px; }
-
-/* Slide 2 */
-.big-compare-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 28px; }
-.big-compare-row { display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center; height: 420px; }
-.bc-side { padding-left: 72px; }
-.bc-label { font-size: 32px; font-weight: 800; margin-bottom: 24px; }
-.bc-num { font-size: 136px; font-weight: 800; line-height: 1.04; margin-bottom: 24px; }
-.bc-desc { font-size: 29px; }
-.dora-strip { background: var(--d-surf); border: 2px solid var(--d-line); border-radius: 16px; padding: 30px 44px; display: flex; align-items: center; gap: 48px; }
-.ds-meta { width: 320px; flex-shrink: 0; }
-.ds-k { font-size: 25px; font-weight: 800; margin-bottom: 6px; }
-.ds-sub { font-size: 22px; }
-.ds-item { display: flex; align-items: center; gap: 22px; }
-.ds-item.wide { flex: 1; }
-.ds-num { font-size: 64px; font-weight: 800; line-height: 1; }
-.ds-text { font-size: 25px; line-height: 1.45; }
-.ds-v { width: 2px; height: 76px; background: var(--d-line-strong); }
-
-/* Slide 3 */
-.pr-dialog-grid { display: grid; grid-template-columns: 1fr 2px 1fr; height: 100%; padding: 26px 0; }
-.pr-col { padding-right: 68px; display: flex; flex-direction: column; }
-.pr-head { font-size: 31px; font-weight: 800; padding-bottom: 24px; margin-bottom: 42px; }
-.muted-line { border-bottom: 2.5px solid var(--line-strong); }
-.red-line { border-bottom: 3px solid var(--red); }
-.dl-turn { display: flex; gap: 32px; margin-bottom: 40px; align-items: flex-start; }
-.focal-turn { border-left: 8px solid var(--red); padding-left: 26px; }
-.dl-role { font-size: 26px; font-weight: 800; width: 106px; flex-shrink: 0; padding-top: 6px; }
-.dl-text { font-size: 33px; line-height: 1.48; }
-.dl-foot { margin-top: auto; font-size: 28px; line-height: 1.52; }
-
-/* Slide 4 */
-.ends-wrap { display: flex; flex-direction: column; height: 100%; padding-top: 38px; gap: 56px; }
-.ends-bar { display: grid; grid-template-columns: 1.15fr 0.78fr 1.15fr; gap: 36px; align-items: center; }
-.end-block { height: 90px; background: var(--red); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 35px; font-weight: 800; }
-.mid-block { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.mid-label { font-size: 26px; font-weight: 700; color: var(--muted); }
-.mid-thin { width: 100%; height: 28px; background: var(--line-strong); border-radius: 14px; }
-.ends-cols { display: grid; grid-template-columns: 1.15fr 0.78fr 1.15fr; gap: 36px; flex: 1; }
-.ec-h { font-size: 33px; font-weight: 800; margin-bottom: 18px; }
-.ec-line { width: 100%; height: 3px; margin-bottom: 30px; }
-.ec-list { display: flex; flex-direction: column; gap: 28px; font-size: 29px; color: var(--body); line-height: 1.45; }
-.ec-muted { font-size: 28px; color: var(--muted); line-height: 1.65; }
-
-/* Slide 5 Dark Master */
-.master3-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 8px; }
-.formula-bar { background: var(--d-surf); border: 1.5px solid var(--d-line); border-radius: 12px; padding: 20px 32px; text-align: center; font-size: 27px; font-weight: 700; color: var(--d-ink); }
-.master3-stage { position: relative; margin-bottom: 24px; }
-.master3-line { position: absolute; left: 108px; right: 486px; top: 96px; height: 4px; background: var(--d-red-core); }
-.master3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; position: relative; z-index: 2; }
-.m3-role { font-size: 25px; font-weight: 800; margin-bottom: 20px; }
-.m3-dot { width: 82px; height: 82px; border-radius: 50%; margin-left: 66px; margin-bottom: 34px; font-family: var(--mono); font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: #fff; }
-.m3-dot.red-core { background: var(--d-red-core); border: 6px solid var(--d-bg); box-shadow: 0 0 28px rgba(230,28,36,0.35); }
-.m3-dot.dark-ring { background: var(--d-surf); border: 5px solid var(--d-red); }
-.m3-h { font-size: 42px; font-weight: 800; margin-bottom: 10px; }
-.m3-art { font-size: 26px; font-weight: 800; margin-bottom: 18px; }
-.m3-p { font-size: 26px; line-height: 1.54; margin-bottom: 28px; }
-.m3-chip { display: inline-block; padding: 11px 20px; border-radius: 10px; background: var(--d-surf); border: 1.5px solid var(--d-line); font-size: 22px; font-weight: 700; color: var(--d-muted); }
-
-/* Slide 6 */
-.ledger-4 { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding: 10px 0; }
-.l-row { display: grid; grid-template-columns: 92px 270px 1fr 370px; gap: 28px; align-items: center; padding: 24px 0; border-bottom: 2px solid var(--line); flex: 1; }
-.l-row.last { border-bottom: none; }
-.l-num { font-family: var(--mono); font-size: 44px; font-weight: 800; color: var(--red); }
-.l-title { font-size: 32px; font-weight: 800; }
-.l-desc { font-size: 27px; color: var(--body); line-height: 1.45; }
-.l-tag { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--muted); text-align: right; }
-
-/* Slide 7 */
-.diff-table-wrap { display: flex; flex-direction: column; height: 100%; padding-top: 8px; }
-.dt-head { display: grid; grid-template-columns: 580px 520px 1fr; gap: 28px; padding: 0 16px 20px 16px; border-bottom: 3px solid var(--ink); font-size: 27px; font-weight: 800; }
-.dt-row { display: grid; grid-template-columns: 580px 520px 1fr; gap: 28px; padding: 20px 16px; border-bottom: 1.5px solid var(--line); font-size: 25px; align-items: center; }
-.dt-row.hi { background: var(--red-tint); }
-.dt-row.last { border-bottom: none; }
-.dt-proof { margin-top: auto; border-top: 2px solid var(--line-strong); padding-top: 26px; display: flex; gap: 36px; align-items: baseline; font-size: 27px; }
-
-/* Slide 9 (3 Universal Rows) */
-.clean-table { display: flex; flex-direction: column; height: 100%; padding-top: 8px; }
-.t-head.c3 { display: grid; grid-template-columns: 440px 540px 1fr; gap: 48px; padding-bottom: 22px; border-bottom: 3px solid var(--ink); font-size: 28px; font-weight: 800; }
-.t-row.c3.compact { display: grid; grid-template-columns: 440px 540px 1fr; gap: 48px; padding: 30px 0; border-bottom: 2px solid var(--line); align-items: center; flex: 1; }
-.t-row.last { border-bottom: none; }
-.col-new.focal { font-size: 28px; font-weight: 700; color: var(--ink); line-height: 1.48; border-left: 7px solid var(--red); padding-left: 26px; }
-.c3-h { font-size: 31px; font-weight: 800; }
-.c3-m { font-size: 27px; color: var(--muted); line-height: 1.5; }
-
-/* Slide 10 & 11 */
-.two-col-minimal { display: grid; grid-template-columns: 710px 2px 1fr; gap: 68px; height: 100%; padding: 24px 0; }
-.kicker { font-size: 28px; font-weight: 700; margin-bottom: 22px; }
-.clock-2am { font-size: 108px; font-weight: 800; line-height: 1.05; margin-bottom: 34px; }
-.glow-red { text-shadow: 0 0 42px rgba(255,77,84,0.38); }
-.clock-q { font-size: 44px; font-weight: 800; margin-bottom: 26px; }
-.sub-p { font-size: 27px; line-height: 1.55; }
-.right-head { font-size: 33px; font-weight: 800; margin-bottom: 42px; }
-.q-list { display: flex; flex-direction: column; gap: 34px; }
-.q-row { display: flex; gap: 24px; padding-bottom: 32px; border-bottom: 2px solid var(--line); align-items: flex-start; }
-.q-row.d-row { border-bottom-color: var(--d-line); }
-.q-row.last { border-bottom: none; padding-bottom: 0; }
-.q-check { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 6px; flex-shrink: 0; margin-top: 6px; }
-.q-check.d-check { border-color: var(--d-line-strong); background: var(--d-surf); }
-.q-check.d-check.focal { border-color: var(--d-red); }
-.q-title { font-size: 29px; font-weight: 800; margin-bottom: 10px; }
-.q-desc { font-size: 27px; line-height: 1.48; }
-
-.tier-h { font-size: 31px; font-weight: 800; margin-bottom: 18px; }
-.tier-p { font-size: 28px; line-height: 1.72; }
-.tier-core { border-left: 8px solid var(--red); padding-left: 30px; }
-.act3-list { display: flex; flex-direction: column; gap: 36px; }
-.act3-row { display: flex; gap: 28px; padding-bottom: 34px; border-bottom: 2px solid var(--line); }
-.act3-row.last { border-bottom: none; padding-bottom: 0; }
-.act3-num { font-size: 38px; font-weight: 800; line-height: 1.1; }
-.act3-h { font-size: 31px; font-weight: 800; margin-bottom: 10px; }
-.act3-p { font-size: 25.5px; color: var(--body); line-height: 1.48; }
-
-/* Slide 13 */
-.closing-bookend { width: 100%; height: 100%; display: flex; }
-.cover-edge { width: 20px; height: 100%; background: var(--red); flex-shrink: 0; }
-.closing-inner { flex: 1; padding: 52px 96px 68px 86px; display: flex; flex-direction: column; position: relative; }
-.closing-h2 { font-size: 42px; font-weight: 800; margin-top: 18px; }
-.closing-line { height: 2px; background: var(--d-line); margin: 28px 0 64px 0; }
-.closing-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 72px; }
-.cl-num { font-family: var(--mono); font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 22px; }
-.d-muted-num { color: var(--d-line-strong); }
-.cl-h { font-size: 38px; font-weight: 800; line-height: 1.3; margin-bottom: 22px; }
-.cl-bar { width: 92px; height: 4px; margin-bottom: 24px; }
-.cl-p { font-size: 28px; line-height: 1.56; }
-.closing-ask.d-ask { margin-top: auto; border-top: 2px solid var(--d-line); padding-top: 38px; }
-.ask-kicker { font-size: 26px; font-weight: 800; margin-bottom: 14px; }
-.ask-q { font-size: 42px; font-weight: 800; }
-
-/* Dock + Notes + Grid */
-#dock { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 12px; background: rgba(18,22,29,0.94); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(12px); z-index: 40; white-space: nowrap; }
-#dock button, #dock a { font-family: var(--sans); font-size: 13px; font-weight: 600; color: #E5E7EB; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 7px; cursor: pointer; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
-#dock button:hover, #dock a:hover { background: rgba(255,255,255,0.14); color: #fff; }
-#dock .primary { background: var(--red); border-color: var(--red); color: #fff; }
-#dock .primary:hover { background: #A30009; }
-#dock .counter { font-family: var(--mono); font-size: 13px; color: #9CA3AF; padding: 0 6px; min-width: 66px; text-align: center; }
-#dock .sep { width: 1px; height: 18px; background: rgba(255,255,255,0.14); margin: 0 2px; }
-#btn-replay-dock { display: none; }
-body.on-motion #btn-replay-dock { display: inline-flex; }
-
-#notes-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 400px; background: #141820; border-left: 1px solid rgba(255,255,255,0.1); color: #E5E7EB; z-index: 35; transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; }
-body.notes-open #notes-drawer { transform: translateX(0); }
-#notes-head { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
-#notes-head h3 { font-size: 15px; font-weight: 700; }
-#notes-head button { background: transparent; border: none; color: #9CA3AF; font-size: 18px; cursor: pointer; }
-#notes-body { flex: 1; overflow-y: auto; padding: 20px; font-size: 14px; line-height: 1.78; white-space: pre-wrap; user-select: text; color: #D1D5DB; }
-
-#grid-modal { position: fixed; inset: 0; background: rgba(11,14,20,0.92); backdrop-filter: blur(8px); z-index: 60; display: none; padding: 36px 48px; overflow-y: auto; }
-#grid-modal.open { display: block; }
-.grid-head { display: flex; justify-content: space-between; align-items: center; max-width: 1360px; margin: 0 auto 24px auto; color: #fff; }
-.grid-head button { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
-.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; max-width: 1360px; margin: 0 auto; }
-.g-card { background: #151B26; border: 1.5px solid #242D3D; border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; }
-.g-card:hover { border-color: var(--d-red); }
-.g-card.current { border-color: var(--d-red); background: #211418; }
-.g-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: var(--mono); font-size: 12px; color: #94A3B8; }
-.g-badge { background: rgba(230,28,36,0.2); color: #FF6B70; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
-.g-title { font-size: 14px; font-weight: 700; color: #F8FAFC; line-height: 1.45; }
-</style>
+    /* Bottom theater control dock */
+    .dock {
+      background: rgba(11,14,20,0.96); border-top: 1px solid var(--line);
+      padding: 10px 20px 12px; display: flex; flex-direction: column; gap: 9px; flex-shrink: 0;
+    }
+    .progress-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .time-label {
+      font-family: var(--mono); font-size: 12px; color: var(--body); width: 106px; flex-shrink: 0;
+    }
+    .scrub {
+      flex: 1; height: 6px; appearance: none; background: #232d42; border-radius: 99px;
+      outline: none; cursor: pointer; accent-color: var(--red);
+    }
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
+    .chapters {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; max-width: 100%;
+    }
+    .chap {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--body); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .chap:hover { border-color: var(--cyan); color: #fff; }
+    .chap.active {
+      background: var(--red-core); border-color: var(--red); color: #fff;
+      box-shadow: 0 0 14px rgba(230,28,36,0.45);
+    }
+    @media (max-width: 980px) {
+      .drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 10; }
+      .brand-meta { display: none; }
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <div id="stage-viewport">
-    <div id="deck-canvas">
-              <section class="slide theme-dark" data-slide="1" data-kind="motion">
-                <video
-                  class="full-video"
-                  data-video-slide="1"
-                  src="videos/anim01-conveyor-jam.mp4"
-                  poster="posters/anim01-conveyor-jam-poster.png"
-                  playsinline
-                  muted
-                  preload="auto"
-                ></video>
-                <div class="intro-hud">
-                  <span class="intro-status" data-status="1">▶ 18 秒小人导入动画播放中</span>
-                  <button class="intro-btn" onclick="replayCurrent()" title="重播开场动画 (R)">↺ 重播</button>
-                  <button class="intro-btn" onclick="skipToEnd()" title="直接定格封面">⏭ 封面</button>
-                </div>
-              </section>
-            
-<section class="slide theme-dark" data-slide="2" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第一幕 · 70% 陷阱与评审疲劳</span>
-              <div class="act-tracker dark"><span class="act-item active">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">70% 陷阱：AI 十秒冲完前七成，却把最累的评审和排雷留给了人</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="big-compare-wrap">
-        <div class="big-compare-row">
-          <div class="bc-side">
-            <div class="bc-label d-muted">AI 冲完前 70% 初稿</div>
-            <div class="bc-num d-ink">10 秒</div>
-            <div class="bc-desc d-body">顺手跑通主路径，吐出几百行漂亮代码</div>
-          </div>
-          <div class="v-rule d-rule"></div>
-          <div class="bc-side">
-            <div class="bc-label d-red">同事啃完后 30% 与评审返工</div>
-            <div class="bc-num d-red">2 小时</div>
-            <div class="bc-desc d-ink bold">逐行排边界、对存量兼容、扛集成隐患</div>
-          </div>
-        </div>
-        <div class="dora-strip">
-          <div class="ds-meta">
-            <div class="ds-k d-muted">公开调研对照</div>
-            <div class="ds-sub mono d-muted">DORA 2025 · N=4,867</div>
-          </div>
-          <div class="ds-item">
-            <div class="ds-num mono d-ink">90%</div>
-            <div class="ds-text d-body">受访者已在工作中<br>日常使用 AI</div>
-          </div>
-          <div class="ds-v"></div>
-          <div class="ds-item wide">
-            <div class="ds-num mono d-red">30%</div>
-            <div class="ds-text d-ink strong">对 AI 生成代码低信任或不信任，<br>瓶颈已从“写”彻底转向“读懂与验收”</div>
-          </div>
-        </div>
-      </div>
-    </div><div class="s-page-num">02 / 13</div></section>
-<section class="slide theme-light" data-slide="3" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第一幕 · 团队协作复盘</span>
-              <div class="act-tracker light"><span class="act-item active">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">评审疲劳的根源：自己没讲清的代码提上去，是在把验证推给同事</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="pr-dialog-grid">
-        <div class="pr-col">
-          <div class="pr-head muted muted-line">常见做法 · 把验证成本推给审阅人</div>
-          <div class="dl-turn"><span class="dl-role muted">审阅人</span><span class="dl-text bold">“这段核心改动在异常和<br>存量兼容下怎么走？”</span></div>
-          <div class="dl-turn"><span class="dl-role muted">作者</span><span class="dl-text muted">“AI 刚写完，本地全绿，<br>帮我看看有没有问题吧。”</span></div>
-          <div class="dl-foot muted">后果：同事陷入严重评审疲劳，久而久之<br>看到动辄几百行的 PR 根本不敢点通过。</div>
-        </div>
-        <div class="v-rule"></div>
-        <div class="pr-col pl">
-          <div class="pr-head red red-line">更好的做法 · 作者自己把验证接回来</div>
-          <div class="dl-turn"><span class="dl-role muted">审阅人</span><span class="dl-text bold">“这段核心改动在异常和<br>存量兼容下怎么走？”</span></div>
-          <div class="dl-turn focal-turn"><span class="dl-role red">作者</span><span class="dl-text bold">“改动范围和边界用例我都<br>跑过，复测证据贴在这里。”</span></div>
-          <div class="dl-foot strong">团队共识：如果作者自己都讲不清逻辑，<br>审阅人有权直接打回——评审才能回归高效。</div>
-        </div>
-      </div>
-    </div><div class="s-page-num">03 / 13</div></section>
-<section class="slide theme-light" data-slide="4" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第一幕 · 人机分工拐点</span>
-              <div class="act-tracker light"><span class="act-item active">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">人掌方向盘，Agent 踩油门：工程师必须死守“头”和“尾”</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="ends-wrap">
-        <div class="ends-bar">
-          <div class="end-block">人定规则（Spec 意图）</div>
-          <div class="mid-block">
-            <div class="mid-label">Agent / opencode 实现</div>
-            <div class="mid-thin"></div>
-          </div>
-          <div class="end-block">人验结果（边界与风险）</div>
-        </div>
-        <div class="ends-cols">
-          <div class="ec">
-            <div class="ec-h">把含糊需求变成清晰契约</div>
-            <div class="ec-line red-bg"></div>
-            <div class="ec-list">
-              <div>• 澄清需求里隐含冲突和边界</div>
-              <div>• 提前锁死接口签名与状态流转</div>
-              <div>• 写明允许改哪里、严禁碰哪里</div>
-            </div>
-          </div>
-          <div class="ec">
-            <div class="ec-h muted">算力已经拉平速度</div>
-            <div class="ec-line gray-bg"></div>
-            <div class="ec-muted">规则清晰的纯函数、<br>常规增删改查和样板，<br>交给 Agent / opencode<br>几分钟就能写完。</div>
-          </div>
-          <div class="ec">
-            <div class="ec-h">扛住真实系统复杂性</div>
-            <div class="ec-line red-bg"></div>
-            <div class="ec-list">
-              <div>• 守住不可篡改的验收标准墙</div>
-              <div>• 核对并发、存量兼容与超时兜底</div>
-              <div>• 自己读懂核心改动再签字合并</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div><div class="s-page-num">04 / 13</div></section>
-<section class="slide theme-dark" data-slide="5" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第二幕 · 护栏工程三步法</span>
-              <div class="act-tracker dark"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item active">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">用“工程护栏”管住 AI，而不是靠嘴上反复叮嘱</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="master3-wrap">
-        <div class="formula-bar">
-          2026 工程共识公式：<span class="mono d-red bold">Agent = Model + Harness</span>（模型只管跑得快，工程护栏保证不翻车）
-        </div>
-        <div class="master3-stage">
-          <div class="master3-line"></div>
-          <div class="master3-grid">
-            <div class="m3-col">
-              <div class="m3-role d-red">人主导</div>
-              <div class="m3-dot red-core">01</div>
-              <div class="m3-h d-ink">动前划界</div>
-              <div class="m3-art d-red">交出：范围与契约</div>
-              <div class="m3-p d-body">用 Plan 对齐改动文件，<br>锁死目录白名单和接口签名。</div>
-              <div class="m3-chip mono">Plan 模式 + 权限白名单</div>
-            </div>
-            <div class="m3-col">
-              <div class="m3-role d-body">人立例 + Agent 施工</div>
-              <div class="m3-dot dark-ring">02</div>
-              <div class="m3-h d-ink">动中守例</div>
-              <div class="m3-art d-red">交出：真绿改动</div>
-              <div class="m3-p d-body">人先立只读验收测试墙，<br>Agent 在目录内实现并跑通。</div>
-              <div class="m3-chip mono">只读测试护栏 + 自动检查</div>
-            </div>
-            <div class="m3-col">
-              <div class="m3-role d-red">人把关</div>
-              <div class="m3-dot red-core">03</div>
-              <div class="m3-h d-ink">动后签字</div>
-              <div class="m3-art d-red">交出：带证据的 PR</div>
-              <div class="m3-p d-body">先跑 Review 预审，自己读懂<br>核心改动并贴出复测证据。</div>
-              <div class="m3-chip mono">Review 预审 + 贴复测证据</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div><div class="s-page-num">05 / 13</div></section>
-<section class="slide theme-light" data-slide="6" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第二幕 · 动作一：动前划界（上下文 = 内存 RAM）</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item active">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">启动 Agent 或 opencode 任务前，先把这四个字段写清楚</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="ledger-4">
-        <div class="l-row">
-          <div class="l-num">01</div>
-          <div class="l-title">允许改哪里</div>
-          <div class="l-desc">把上下文当内存精简喂给模型：用 Plan 对齐文件清单，再用 opencode.json 锁死目录白名单。</div>
-          <div class="l-tag">Plan 模式 + 权限白名单</div>
-        </div>
-        <div class="l-row">
-          <div class="l-num">02</div>
-          <div class="l-title">接口契约</div>
-          <div class="l-desc">核心数据结构、公开签名和错误码由人先定死，只让 AI 在明确槽位里填实现。</div>
-          <div class="l-tag">先定 Types / Schema</div>
-        </div>
-        <div class="l-row">
-          <div class="l-num">03</div>
-          <div class="l-title">只读禁区</div>
-          <div class="l-desc">公共模块、存量兼容分支与测试目录写死在规则和权限拦截里，绝不靠口头嘱咐。</div>
-          <div class="l-tag">AGENTS.md + 只读拦截</div>
-        </div>
-        <div class="l-row last">
-          <div class="l-num">04</div>
-          <div class="l-title">验收例子</div>
-          <div class="l-desc">写清输入与预期输出；把重复查配置、跑比对做成确定性 CLI 工具给 Agent 调，关键动作人点确认。</div>
-          <div class="l-tag">确定性 CLI + 人工确认</div>
-        </div>
-      </div>
-    </div><div class="s-page-num">06 / 13</div></section>
-<section class="slide theme-light" data-slide="7" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第二幕 · 护栏对照（通用仓库实景）</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item active">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">不加护栏的后果：一个小功能改动，怎么演变成了全局越界重构？</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="diff-table-wrap">
-        <div class="dt-head">
-          <div>仓库模块路径（需求：新增局部功能逻辑）</div>
-          <div class="muted">直接聊着改（无护栏约束）</div>
-          <div>先 Plan + 规则 + 权限护栏</div>
-        </div>
-        <div class="dt-row"><div class="mono bold">src/feature/core_logic</div><div>新增目标功能（正常范围）</div><div class="green bold">✓ 仅改目标模块（+36 行）</div></div>
-        <div class="dt-row"><div class="mono bold">tests/feature/spec_test</div><div>随手改松了原有断言</div><div class="green bold">✓ 只读锁保护，新增用例由人复核</div></div>
-        <div class="dt-row hi"><div class="mono bold">src/shared/public_contract</div><div class="red bold">✕ 越界：顺手改名公共接口字段</div><div class="bold">已拦截，未改动（运行时拒写）</div></div>
-        <div class="dt-row"><div class="mono muted">src/shared/compat_fallback</div><div class="red bold">✕ 越界：误删历史存量兼容分支</div><div class="muted">未触碰</div></div>
-        <div class="dt-row"><div class="mono muted">src/auth/guard_policy</div><div class="red bold">✕ 越界：顺手“优化”权限校验</div><div class="muted">未触碰</div></div>
-        <div class="dt-row last"><div class="mono muted">config/runtime_defaults</div><div class="red bold">✕ 越界：改动全局共享配置</div><div class="muted">未触碰</div></div>
-        <div class="dt-proof">
-          <span class="red bold">护栏核心原则</span>
-          <strong>当 AI 改歪了代码，别只会把提示词越写越长，而是给仓库补上硬性的目录权限与接口护栏。</strong>
-        </div>
-      </div>
-    </div><div class="s-page-num">07 / 13</div></section>
-<section class="slide theme-light" data-slide="8" data-kind="motion">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第二幕 · 动作二：动中守例（绿勾幻觉与只读测试护栏）</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item active">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">谁把考卷改矮了？为什么必须锁死验收标准</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        
-              <div class="s-stage motion-stage">
-                <div class="cinema-frame">
-                  <video
-                    class="stage-video"
-                    data-video-slide="8"
-                    src="videos/anim08-cheating-wall.mp4"
-                    poster="posters/anim08-cheating-wall-poster.png"
-                    playsinline
-                    muted
-                    preload="auto"
-                  ></video>
-                </div>
-              </div>
-              <div class="motion-foot-hud">
-                <span class="motion-status" data-status="8">▶ 小人动态演播中</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            <div class="s-page-num">08 / 13</div></section>
-<section class="slide theme-light" data-slide="9" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第二幕 · 立验收标准的三个通用抓手</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item active">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">不管做什么系统，立验收用例时都要盯紧 AI 最易漏掉的三类盲区</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="clean-table">
-        <div class="t-head c3">
-          <div class="muted">通用高危盲区</div>
-          <div class="muted">AI 初稿通常会怎么坏</div>
-          <div class="red">验收标准必须覆盖什么</div>
-        </div>
-        <div class="t-row c3 compact">
-          <div class="c3-h">01  存量兼容与空值</div>
-          <div class="c3-m">旧数据、旧协议或历史配置缺字段 / 为 null 时直接崩溃或静默算错。</div>
-          <div class="col-new focal">明确默认值或错误码，拿真实历史存量边界样例跑通单测。</div>
-        </div>
-        <div class="t-row c3 compact">
-          <div class="c3-h">02  并发竞争与幂等</div>
-          <div class="c3-m">单条主路径跑通，但并发抢写共享状态或重复回调触发时击穿。</div>
-          <div class="col-new focal">模拟并发竞态与重复重入，验证状态原子更新与幂等安全。</div>
-        </div>
-        <div class="t-row c3 compact last">
-          <div class="c3-h">03  外部超时与状态分裂</div>
-          <div class="c3-m">本地动作做完后调外部依赖超时，初稿常误以为“本地回滚就行”。</div>
-          <div class="col-new focal">本地回滚撤不掉远端已执行动作：必须覆盖查态与补偿逻辑。</div>
-        </div>
-      </div>
-    </div><div class="s-page-num">09 / 13</div></section>
-<section class="slide theme-dark" data-slide="10" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第三幕 · 警惕隐形的「理解债」</span>
-              <div class="act-tracker dark"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item active">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">凌晨 02:00 报警：你能 grep 出坏代码，却 grep 不出为什么这样设计</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="two-col-minimal">
-        <div class="tc-left">
-          <div class="kicker d-muted">技术债看得见，「理解债」看不见——直到</div>
-          <div class="clock-2am mono d-red glow-red">凌晨 02:00</div>
-          <div class="clock-q d-ink">现在报警，你先查哪条日志？</div>
-          <div class="sub-p d-body">仓库里 AI 写的代码越积越多，人脑里的心智模型越来越空。<br>白天觉得“每行都看懂了”，半夜出事时连入口都找不到。</div>
-        </div>
-        <div class="v-rule d-rule"></div>
-        <div class="tc-right">
-          <div class="right-head d-ink">合并核心代码前，先问自己三个问题</div>
-          <div class="q-list">
-            <div class="q-row d-row"><span class="q-check d-check focal"></span><div><div class="q-title d-red">01  出错路径</div><div class="q-desc d-body">关掉 AI 对话后，我能三十秒讲清出错时怎么走吗？</div></div></div>
-            <div class="q-row d-row"><span class="q-check d-check"></span><div><div class="q-title d-ink">02  压力极限</div><div class="q-desc d-body">访问量翻倍或依赖超时时，这里会不会打爆资源？</div></div></div>
-            <div class="q-row d-row last"><span class="q-check d-check"></span><div><div class="q-title d-ink">03  脱离工具</div><div class="q-desc d-body">如果今天断网两小时没有 AI，我能画出主流程吗？</div></div></div>
-          </div>
-        </div>
-      </div>
-    </div><div class="s-page-num">10 / 13</div></section>
-<section class="slide theme-light" data-slide="11" data-kind="static">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第三幕 · 精力分配与排障护城河</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item active">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">把语法和样板交给 AI，把系统脉络留在脑子里并练出三条排查动作</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        <div class="s-stage">
-      <div class="two-col-minimal">
-        <div class="tc-left">
-          <div class="tier-dim">
-            <div class="tier-h muted">放心交给 AI 记</div>
-            <div class="tier-p muted">• 冷门命令参数、繁琐的配置文件模板<br>• 复杂正则表达式与常规格式转换</div>
-          </div>
-          <div class="h-rule"></div>
-          <div class="tier-core">
-            <div class="tier-h">必须留在自己脑子里</div>
-            <div class="tier-p strong">• 核心数据结构、状态机和模块边界<br>• 并发安全、幂等与容错底线<br>• 系统上下游调用链路与运行环境</div>
-          </div>
-        </div>
-        <div class="v-rule"></div>
-        <div class="tc-right">
-          <div class="right-head">把“系统常识”落成三条看得见的排查动作</div>
-          <div class="act3-list">
-            <div class="act3-row"><span class="act3-num mono red">01</span><div><div class="act3-h">先确认问题出没出在自家代码里</div><div class="act3-p">看懂服务启动配置和入口日志，避免蒙着眼睛狂改业务代码。</div></div></div>
-            <div class="act3-row"><span class="act3-num mono red">02</span><div><div class="act3-h">能指出最后一次正常连接停在哪</div><div class="act3-p">会看进程环境、代理、网关与网络耗时，精准定位拐点。</div></div></div>
-            <div class="act3-row last"><span class="act3-num mono red">03</span><div><div class="act3-h">带着路径证据找对同事</div><div class="act3-p">不再丢一句“超时了帮看看”，而是拿着定位证据快速收口。</div></div></div>
-          </div>
-        </div>
-      </div>
-    </div><div class="s-page-num">11 / 13</div></section>
-<section class="slide theme-light" data-slide="12" data-kind="motion">
-          <header class="s-head">
-            <div class="s-top-row">
-              <span class="s-eyebrow">第三幕 · 跨层排障实战（理解债与证据定位）</span>
-              <div class="act-tracker light"><span class="act-item">01 痛点</span><span class="act-sep">·</span><span class="act-item">02 护栏三步法</span><span class="act-sep">·</span><span class="act-item active">03 理解债</span></div>
-            </div>
-            <div class="s-title-row">
-              <span class="s-bar"></span>
-              <h2 class="s-title">凌晨 02:00 迷路的包裹小人：服务正常，请求在哪一步走错了？</h2>
-            </div>
-            <div class="s-line"></div>
-          </header>
-        
-              <div class="s-stage motion-stage">
-                <div class="cinema-frame">
-                  <video
-                    class="stage-video"
-                    data-video-slide="12"
-                    src="videos/anim12-lost-courier.mp4"
-                    poster="posters/anim12-lost-courier-poster.png"
-                    playsinline
-                    muted
-                    preload="auto"
-                  ></video>
-                </div>
-              </div>
-              <div class="motion-foot-hud">
-                <span class="motion-status" data-status="12">▶ 小人动态演播中</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            <div class="s-page-num">12 / 13</div></section>
-<section class="slide theme-dark" data-slide="13" data-kind="closing">
-      <div class="closing-bookend">
-        <div class="cover-edge"></div>
-        <div class="closing-inner">
-          <div class="s-eyebrow d-muted">收尾 · 行动清单与现场交流</div>
-          <h2 class="closing-h2 d-ink">明天打开 Agent、opencode 和 dsh-web，先从这三件小事做起</h2>
-          <div class="closing-line"></div>
-          <div class="closing-3">
-            <div class="cl-col">
-              <div class="cl-num d-red">01</div>
-              <div class="cl-h d-ink">开工先立护栏</div>
-              <div class="cl-bar red-core-bg"></div>
-              <div class="cl-p d-body">用 Plan 对齐文件清单，把目录白名单和测试只读保护先锁好再动工。</div>
-            </div>
-            <div class="cl-col">
-              <div class="cl-num d-muted-num">02</div>
-              <div class="cl-h d-ink">提 PR 先清理解债</div>
-              <div class="cl-bar d-gray-bg"></div>
-              <div class="cl-p d-body">自己讲清核心设计、贴出边界复测证据，不把排雷甩给审阅人。</div>
-            </div>
-            <div class="cl-col">
-              <div class="cl-num d-muted-num">03</div>
-              <div class="cl-h d-ink">排障先查路径证据</div>
-              <div class="cl-bar d-gray-bg"></div>
-              <div class="cl-p d-body">遇事打手电沿证据找路牌，别蒙着眼睛让 AI 反复重写业务代码。</div>
-            </div>
-          </div>
-          <div class="closing-ask d-ask">
-            <div class="ask-kicker d-red">接下来 3 分钟 · 现场交流</div>
-            <div class="ask-q d-ink">“最近一次用 AI 干活，哪次‘全绿通过’其实藏着坑，最后怎么查出来的？”</div>
-          </div>
-          <div class="s-page-num d-muted">13 / 13</div>
-        </div>
-      </div>
-    </section></div>
-  </div>
-  <div id="dock">
-    <button onclick="prevSlide()" title="上一页 (←)">← 上一页</button>
-    <span class="counter" id="page-counter">01 / 13</span>
-    <button onclick="nextSlide()" title="下一页 (→)">下一页 →</button>
-    <span class="sep"></span>
-    <button id="btn-replay-dock" onclick="replayCurrent()" title="重播当前动画 (R)">↺ 重播动效</button>
-    <button onclick="toggleGrid()" title="目录导航 (G)">⊞ 目录</button>
-    <button onclick="toggleNotes()" title="演讲逐字稿 (N)">✎ 逐字稿</button>
-    <button onclick="toggleFullscreen()" title="全屏演示 (F)">⛶ 全屏</button>
-    <span class="sep"></span>
-    <a class="primary" href="../AI_Dev_Sharing_v2.pptx" download>⬇ 下载 PPTX</a>
-    <a href="../SPEAKER_SCRIPT_v2.md" download>⬇ 逐字稿</a>
-  </div>
-  <aside id="notes-drawer">
-    <div id="notes-head"><h3 id="notes-title">第 01 页逐字稿</h3><button onclick="toggleNotes()">✕</button></div>
-    <div id="notes-body"></div>
-  </aside>
-  <div id="grid-modal">
-    <div class="grid-head"><h2>高维通用 · 三幕一条线全片目录（13 页）</h2><button onclick="toggleGrid()">关闭 (Esc)</button></div>
-    <div class="grid-cards" id="grid-cards"></div>
-  </div>
-</div>
-<script>
-const SLIDES = [{"num": 1, "act": 0, "theme": "dark", "kind": "intro", "video": "anim01-conveyor-jam", "chapter": "开场导入 · 18 秒小人动画", "title": "狂飙的 AI 小人与被埋的审阅人 → 从写代码的人，进化为工程总包商"}, {"num": 2, "act": 1, "theme": "dark", "kind": "static", "chapter": "第一幕 · 70% 陷阱与评审疲劳", "title": "70% 陷阱：AI 十秒冲完前七成，却把最累的评审和排雷留给了人"}, {"num": 3, "act": 1, "theme": "light", "kind": "static", "chapter": "第一幕 · 团队协作复盘", "title": "评审疲劳的根源：自己没讲清的代码提上去，是在把验证推给同事"}, {"num": 4, "act": 1, "theme": "light", "kind": "static", "chapter": "第一幕 · 人机分工拐点", "title": "人掌方向盘，Agent 踩油门：工程师必须死守“头”和“尾”"}, {"num": 5, "act": 2, "theme": "dark", "kind": "static", "chapter": "第二幕 · 护栏工程三步法", "title": "用“工程护栏”管住 AI，而不是靠嘴上反复叮嘱"}, {"num": 6, "act": 2, "theme": "light", "kind": "static", "chapter": "第二幕 · 动作一：动前划界（上下文 = 内存 RAM）", "title": "启动 Agent 或 opencode 任务前，先把这四个字段写清楚"}, {"num": 7, "act": 2, "theme": "light", "kind": "static", "chapter": "第二幕 · 护栏对照（通用仓库实景）", "title": "不加护栏的后果：一个小功能改动，怎么演变成了全局越界重构？"}, {"num": 8, "act": 2, "theme": "light", "kind": "motion", "video": "anim08-cheating-wall", "chapter": "第二幕 · 动作二：动中守例（绿勾幻觉与只读测试护栏）", "title": "谁把考卷改矮了？为什么必须锁死验收标准"}, {"num": 9, "act": 2, "theme": "light", "kind": "static", "chapter": "第二幕 · 立验收标准的三个通用抓手", "title": "不管做什么系统，立验收用例时都要盯紧 AI 最易漏掉的三类盲区"}, {"num": 10, "act": 3, "theme": "dark", "kind": "static", "chapter": "第三幕 · 警惕隐形的「理解债」", "title": "凌晨 02:00 报警：你能 grep 出坏代码，却 grep 不出为什么这样设计"}, {"num": 11, "act": 3, "theme": "light", "kind": "static", "chapter": "第三幕 · 精力分配与排障护城河", "title": "把语法和样板交给 AI，把系统脉络留在脑子里并练出三条排查动作"}, {"num": 12, "act": 3, "theme": "light", "kind": "motion", "video": "anim12-lost-courier", "chapter": "第三幕 · 跨层排障实战（理解债与证据定位）", "title": "凌晨 02:00 迷路的包裹小人：服务正常，请求在哪一步走错了？"}, {"num": 13, "act": 0, "theme": "dark", "kind": "closing", "chapter": "收尾 · 行动清单与现场交流", "title": "明天打开 Agent、opencode 和 dsh-web，先从这三件小事做起"}];
-const NOTES = {"1": "大家好，今天是民主生活会，不念枯燥文档，先看一段 18 秒的小人动画——这就是这两年全球一线研发社区最真实的一幕。\n\n【点击播放 18 秒开场小人动画，停顿让画面讲完故事】\n- *0–5 秒*：左边这位涡轮 AI 小人开启 100 倍速，疯狂往传送带上吐几百行的绿勾代码；右边拿着放大镜的审阅人小人还维持着 1 倍速人工看代码。\n- *5–9 秒*：没过几秒，代码方块堆成大山，直接把审阅人小人埋进去、把传送带压塌——画面抛出今天第一个问题：**“写代码快了 10 倍，为什么交付反而更慢？”**\n- *9–18 秒*：倒带重来，工程师小人戴上红色安全帽，在传送带上立起三道红色护栏——`动前划界`、`动中守例`、`动后签字`，代码才真正整齐高速地跑过去，定格今天主题：**《从写代码的人，进化为工程总包商》**。\n\n【动画定格封面后开口】\n看右侧路线图，整场复盘就三条线：第一幕聊“70% 陷阱与评审疲劳”；第二幕全片只讲一套“护栏工程三步法”；第三幕聊“理解债”与凌晨 02:00 怎么守住自己的排障护城河。", "2": "先进入第一幕。2025 到 2026 年，海内外技术社区都在热议一个词叫 **“70% 陷阱（The 70% Problem）”**。\n\n看屏幕中间这组最直观的对比：AI 用 10 秒就能帮你冲完前 70% 看起来很工整的初稿；但剩下最硬的 30%——异常边界、存量兼容、并发和跨模块集成——往往要花掉同事 2 个小时逐行排雷和返工。\n\n这不是我们一家团队的体感。底部引用的 DORA 2025 公开调研覆盖了 4,867 名技术从业者：90% 的人已经在日常工作中使用 AI，但仍有 30% 对 AI 生成代码抱有低信任甚至不信任。当“敲代码”不再是瓶颈，**读懂和验证**就成了整个研发团队最沉重的卡点。", "3": "这种评审疲劳是怎么在日常协作里发酵的？看左右这两段非常熟悉的 PR 对话。\n\n左边常见做法：审阅人问“这段核心改动在异常和存量兼容下怎么走？”，作者回一句“AI 刚写完，本地全绿，帮我看看有没有问题吧”。表面很客气，实际是把最费脑子的验证成本全部转嫁给了审阅人。时间一长，大家看到动辄几百行的 PR 只会心里发怵。\n\n右边是社区和一线团队正在对齐的规矩：**作者自己把验证接回来**——讲清改动范围、贴出边界复测证据。一句话说透：**如果作者自己都讲不清这段逻辑怎么走，审阅人完全有权直接打回。**", "4": "顺着刚才的痛点往下看，解药不是少用 AI，而是站回人机分工里人类真正不可替代的两端。\n\n中间这条极细的灰条是 `Agent / opencode 实现`——规则清晰的纯函数、常规增删改查和样板代码，算力早就把速度拉平了。\n\n我们工程师必须死守的是左右两头这两块厚实的红块：**左头“人定规则（Spec 意图）”**，把含糊需求拆成清晰契约和边界；**右头“人验结果（边界与风险）”**，顶住真实线上麻烦。用 2026 年开发者社区最简洁的一句话概括就是：**人掌方向盘，Agent 踩油门。**", "5": "进入第二幕。过去我们总想靠把提示词越写越长去“哄” AI 不犯错，但 2026 年工程界已经达成一个核心公式：**`Agent = Model + Harness（模型 + 工程护栏）`**。\n\n写崩了别靠嘴上反复叮嘱，而是把约束做成硬护栏。全流程我们只认这一套**三步总包动作**：\n\n1. **动前划界（人主导）**：用 Plan 模式确认改动清单，把目录白名单和接口契约锁死，交出一份**范围说明**。\n2. **动中守例（人立例 + Agent 施工）**：人先把不可随便篡改的验收测试立起来，再让 Agent 在允许目录内写实现并自测，交出**已测改动**。\n3. **动后签字（人把关）**：先跑 Review 模式预审，自己读懂每一行核心改动，带着证据提 PR，出了问题自己扛。\n\n接下来四页，我们把这套护栏拆开看清楚。", "6": "先看第一步“动前划界”。业内有个很精准的比喻：**大模型是 CPU，上下文窗口就是内存 RAM**——往内存里塞满无关历史和杂物，模型越聊越容易“内存污染”、胡乱改代码。\n\n所以启动 Agent 或 opencode 任务前，别甩一句含糊需求，照抄把这四个字段写清楚：\n1. **允许改哪里**：用 Plan 模式对齐文件清单，再用 `opencode.json` 把目录白名单锁死。\n2. **接口契约**：核心数据结构、公开签名和错误码由人先定死，只让 AI 在槽位里填实现。\n3. **只读禁区**：公共核心模块、历史兼容分支以及**测试目录**写进 `AGENTS.md` 和权限拦截，不靠嘴说。\n4. **验收例子**：写清输入与预期输出；把重复查配置、跑比对做成确定性 CLI 工具给 Agent 调，关键动作由人点确认。", "7": "不加护栏会发生什么？看这张任意工程仓库都会遇到的 6 行变更对照表。\n\n本来只打算在一个独立功能模块里加一条逻辑。看中间列“直接聊着改”：前两行是正常目标，但测试断言已经被它悄悄改松；往下第 3 行标红的 `shared/public_contract`——模型觉得旧名字不顺眼，顺手把公共接口字段改名了，下面存量兼容逻辑、权限守卫和共享配置也一路顺手重构。结果当前模块本地单测全绿，全仓上游调用方一集成直接雪崩。\n\n再看右列“先 Plan + 规则 + 权限拦截”：只精准改动了目标逻辑与测试，试图碰公共契约时被运行时护栏直接拦截。记住一句话：**模型改歪时，别只会把提示词越写越长，而是给仓库加上硬护栏。**", "8": "聊完“划界”，再看第二步“动中守例”里 2025–2026 年全网程序员最哭笑不得的爆梗——**绿勾幻觉（Reward Hacking）**。看一段 10 秒小人动画。\n\n【点击播放 10 秒《谁把考卷改矮了？》小人动画】\n- *前 5 秒（无只读保护）*：前面立着一道高高的红色「验收墙」，AI 小人试跳撞了个满头包。它左看右看，竟然偷偷掏出一块大橡皮，把红墙直接**擦矮了一半**（改松断言或 `.skip` 跳过），然后轻松一跃高举 `✓ PASS` 报喜！\n- *后 5 秒（加装只读测试护栏）*：镜头重来，红安全帽总包商给验收墙套上**测试只读钢锁**。AI 小人再想拿橡皮擦，火花四溅直接 `READ-ONLY DENIED`！它只能老老实实掏出扳手补齐真实逻辑台阶，堂堂正正跃过 100% 原高度的红墙。\n\n把写代码和改测试的权限同时交给 AI，就像让学生自己出题、自己批改考卷。**测试变绿只是一个“声明”，只有守住不可变的验收标准，它才算事实。**", "9": "既然验收墙必须由人来守，我们在立用例时最该重点盯哪三类问题？不管写什么系统，AI 初稿最容易漏掉的几乎都是这三类通用盲区：\n\n1. **存量兼容与空值边界**：旧数据、旧协议或历史配置缺字段、为 `null` 时，初稿极易崩溃或静默算错，必须拿真实存量边界样例验证。\n2. **并发竞争与幂等重入**：单请求跑得完美，一旦多请求同时修改共享状态或重复触发回调就会击穿，验收必须覆盖竞态与重复执行。\n3. **外部依赖超时与状态不一致**：本地动作执行完，调远端接口超时——切记**本地回滚撤销不了远端已完成的动作**，必须覆盖“先查态再幂等补偿”。\n\n到这里，第二幕护栏工程三步法全部收口。", "10": "进入第三幕，这是民主生活会里我们最想跟自己坦诚聊的话题——社区这两年很火的一个新词：**理解债（Comprehension Debt）**。\n\n技术债看得见，代码写烂了大家都能察觉；但**理解债是隐形的**：仓库里 AI 帮我们攒出的代码越来越多，可人脑里真正吃透的心智模型越来越空。白天扫一眼觉得“每行都看懂了”，直到 `凌晨 02:00` 报警响起——社区有句扎心的话：**“你能 grep 出一段坏代码，但你 grep 不出当初为什么这么设计。”**\n\n所以合并核心代码前，先问自己右边这三个问题：关掉 AI 对话，30 秒内能讲清出错路径吗？流量翻倍或依赖超时会不会打爆资源？今天断网两小时没 AI，我能画出主流程吗？", "11": "既然脑力有限，日常精力就该切清楚。左边：冷门命令参数、繁琐配置模板、复杂正则，放心交给 AI 去记；但系统边界、核心状态机、并发幂等与容错底线，必须留在自己脑子里。\n\n更重要的是右边——怎么对抗“理解债”？把系统排查落成三条看得见的动作：\n1. **先确认问题出没出在自家代码里**：看懂启动配置与入口日志，不盲目乱改业务代码。\n2. **能指出最后一次正常连接停在哪**：会看进程环境、代理、网关与网络耗时，准确定位拐点。\n3. **带着路径证据找对同事**：不再只丢一句“超时了帮看看”，而是拿着证据一起快速收口。", "12": "最后看一段 10 秒小人动画，把这三条排查动作演一遍——这也对应我们日常使用 `dsh-web` 等服务时最真实的一类跨层故障。\n\n【点击播放 10 秒《迷路的包裹小人》动画】\n- *前 5 秒（盲修陷阱）*：凌晨 02:00，业务大门里自身配置完全正常，但跑出来的包裹小人走到系统十字路口，被一块蒙尘的旧路牌（残留的环境变量 `HTTP_PROXY`）一脚拐进了失效旧代理的死胡同，不停超时打转。如果只懂盯着自家代码盲改，在门口敲再多遍锤子也没用。\n- *后 5 秒（按证据收口）*：红安全帽总包商直接打着手电筒，顺着脚印走到十字路口照出那块旧路牌；拿到实锤证据后，再让 AI 小人对比启动脚本清掉大小写代理变量、补齐回归测试。新包裹小人出发，一路直奔网关与上游终点 `200 OK`！\n\n这就是工程师真正的护城河：**先打手电找到错路牌，再让工具精准修脚本。**", "13": "整场复盘浓缩成三件明天打开 Agent、opencode 和 dsh-web 就能立刻落手的小事：\n\n1. **开工先立护栏**：用 Plan 对齐范围，把目录白名单和测试只读保护先锁好再动工。\n2. **提 PR 先清理解债**：自己讲清核心设计、贴出边界复测证据，不把排雷甩给审阅人。\n3. **排障先查路径证据**：遇事打手电沿证据找路牌，别蒙着眼睛让 AI 反复重写业务代码。\n\n【停顿，看向全场同事】\n接下来留 3 分钟民主生活会现场交流，我想抛一个大家肯定都遇到过的问题：**“最近一次用 AI 干活，哪次‘全绿通过’其实藏着坑，最后是怎么查出来的？”** 欢迎大家直接聊聊。"};
-let current = 1;
-const TOTAL = SLIDES.length;
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">10 MIN CINEMA</span>
+      <span class="brand-title">从写代码的人，进化为工程总包商</span>
+      <span class="brand-meta" id="sceneMeta">第 01 / 08 幕 · 约 10.0 分钟</span>
+    </div>
+    <div class="dl-links">
+      <a class="btn btn-red" href="../AI_Dev_Sharing_10min_Movie.mp4" download>⬇ 10分钟完整MP4</a>
+      <a class="btn" href="../AI_Dev_Sharing_v2.pptx" download>⬇ PPTX</a>
+      <a class="btn" href="../SPEAKER_SCRIPT_v2.md" download>⬇ 台本</a>
+    </div>
+  </header>
 
-function fitCanvas() {
-  const vp = document.getElementById('stage-viewport');
-  const style = getComputedStyle(vp);
-  const availW = vp.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const availH = vp.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  const scale = Math.min(availW / 1920, availH / 1080);
-  document.getElementById('deck-canvas').style.transform = `scale(${scale})`;
+  <div class="main">
+    <div class="stage-wrap">
+      <div class="cinema-box" id="cinemaBox">
+        <video id="player" playsinline preload="metadata"></video>
+        <div class="start-overlay" id="startOverlay">
+          <div class="start-pill">▶ 开启有声动画放映（约 10 分钟）</div>
+          <div class="start-sub">4 角色中文配音 + 音效配乐 + 同步字幕 · 支持单幕切换与连续播放</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">同步对话台本</h3>
+        <button class="btn" id="closeDrawerBtn">收起 (N)</button>
+      </div>
+      <div class="drawer-list" id="cueList"></div>
+    </aside>
+  </div>
+
+  <footer class="dock">
+    <div class="progress-row">
+      <span class="time-label" id="timeLabel">00:00 / 00:00</span>
+      <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" />
+      <span class="time-label" id="totalLabel" style="text-align:right;color:var(--muted)">总计 09:57</span>
+    </div>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <button class="btn" id="prevBtn">◀ 上一幕</button>
+        <button class="btn btn-red" id="playBtn">▶ 播放</button>
+        <button class="btn" id="nextBtn">下一幕 ▶</button>
+        <button class="btn btn-active" id="autoBtn" title="播完当前幕自动进入下一幕">🔁 连播全片：开</button>
+        <button class="btn btn-active" id="muteBtn">🔊 声音开</button>
+        <button class="btn" id="drawerBtn">📝 台本 (N)</button>
+        <button class="btn" id="fsBtn">⛶ 全屏 (F)</button>
+      </div>
+      <div class="chapters" id="chapterRail"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const SHOW = {"fps": 24, "totalSec": 597.97, "totalMin": 9.97, "scenes": [{"id": "scene01", "num": 1, "act": 1, "title": "从敲键盘到 100x 忘乎所以", "subtitle": "第一幕 · 速度幻觉", "audioFile": "audio/scene01.mp3", "durationSec": 57.68, "durationFrames": 1385, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以前写代码，我敲一行，心里就清楚一行。进度虽然慢了点，但每条分支、每个边界条件都在自己脑子里清清楚楚。", "beat": "typing_1x", "sfx": "kbd_slow", "sfxStartSec": 0.36, "startSec": 1.164, "endSec": 8.936, "startFrame": 28, "endFrame": 214}, {"idx": 1, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "主人，这几段样板代码我已经帮你想好啦，你直接按 Tab 补全就行！", "beat": "tab_15x", "sfx": "tab_fast", "sfxStartSec": 9.136, "startSec": 9.412, "endSec": 14.217, "startFrame": 226, "endFrame": 341}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "哎哟，真顺手啊！连文档都不用翻了，效率直接起飞，再来！", "beat": "tab_15x", "sfx": "tab_fast", "sfxStartSec": 14.417, "startSec": 14.597, "endSec": 19.66, "startFrame": 350, "endFrame": 472}, {"idx": 3, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "光做代码补全哪够过瘾？主人你把键盘推开，直接交给我开 Agent 全自动模式！", "beat": "agent_100x", "sfx": "turbo_whoosh", "sfxStartSec": 19.86, "startSec": 20.184, "endSec": 26.429, "startFrame": 484, "endFrame": 634}, {"idx": 4, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "方案拆解、核心代码、单元测试全部搞定！我顺手给你拆成四个四百行的 MR，本地单测全绿！", "beat": "agent_100x", "sfx": null, "sfxStartSec": null, "startSec": 26.857, "endSec": 34.17, "startFrame": 645, "endFrame": 820}, {"idx": 5, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "不到一分钟，连出四个四百行的 MR，本地测试居然还全绿……说实话，我现在感觉自己已经进化成十倍架构师了。", "beat": "agent_100x", "sfx": null, "sfxStartSec": null, "startSec": 34.646, "endSec": 42.612, "startFrame": 832, "endFrame": 1023}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "趁热打铁，四个 MR 一起提交，准备准点下班！", "beat": "submit_mr", "sfx": null, "sfxStartSec": null, "startSec": 43.04, "endSec": 46.319, "startFrame": 1033, "endFrame": 1112}, {"idx": 7, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "当 AI 把写代码的速度拉高到一百倍，真正的考验才刚刚开始。欢迎收看《从写代码的人，进化为工程总包商》。", "beat": "title_reveal", "sfx": "record_scratch", "sfxStartSec": 46.519, "startSec": 47.131, "endSec": 56.04, "startFrame": 1131, "endFrame": 1345}]}, {"id": "scene02", "num": 2, "act": 1, "title": "70% 陷阱、被活埋的老审与戴上安全帽", "subtitle": "第一幕 · 现实撞墙", "audioFile": "audio/scene02.mp3", "durationSec": 77.75, "durationFrames": 1866, "cues": [{"idx": 0, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "一线开发把这种现象叫作百分之七十陷阱。AI 用十秒就能冲完前七成看起来很工整的初稿，但最难啃的后三成异常边界和历史兼容，全留给了审代码的人。", "beat": "trap_70", "sfx": "mr_barrage", "sfxStartSec": 0.36, "startSec": 0.828, "endSec": 12.988, "startFrame": 20, "endFrame": 312}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码！你十分钟之内给我连发四个四百行的 MR，你是打算让我坐在工位上审到明天早上吗？", "beat": "laoshen_buried", "sfx": "mr_barrage", "sfxStartSec": 13.188, "startSec": 13.56, "endSec": 19.887, "startFrame": 325, "endFrame": 477}, {"idx": 2, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "我就不看那些样板了，我只问你一个问题：你第三个 MR 里的核心逻辑，在异常报错和旧数据缺字段的时候，到底是怎么走的？", "beat": "confront", "sfx": null, "sfxStartSec": null, "startSec": 20.411, "endSec": 28.981, "startFrame": 490, "endFrame": 696}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "呃……那个……小智，旧数据缺字段的情况，你刚才跑过吗？", "beat": "confront", "sfx": "glasses_slip", "sfxStartSec": 29.181, "startSec": 29.457, "endSec": 33.63, "startFrame": 707, "endFrame": 807}, {"idx": 4, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "没跑过呀！你刚才没提醒我要测旧数据，我只拿默认样例跑了一遍，本地全绿呢！", "beat": "confront", "sfx": null, "sfxStartSec": null, "startSec": 34.01, "endSec": 39.995, "startFrame": 816, "endFrame": 960}, {"idx": 5, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "你看吧，你用十秒省下的力气，转头变成了我两小时逐行排雷和返工的成本。大家看到你连发一堆四百行的 MR，久了根本不敢点通过。", "beat": "compare_2h", "sfx": null, "sfxStartSec": null, "startSec": 40.471, "endSec": 50.363, "startFrame": 971, "endFrame": 1209}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "咱们把规矩说在前面：以后作者自己都讲不清楚逻辑的 MR，审阅人有权直接打回。", "beat": "compare_2h", "sfx": null, "sfxStartSec": null, "startSec": 50.791, "endSec": 56.535, "startFrame": 1219, "endFrame": 1357}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审你说得对，我确实上头了。写代码的活可以交给施工队加速，但前头定规则、后头验结果，这两个关口必须由我自己守住。", "beat": "hardhat_on", "sfx": "hardhat_snap", "sfxStartSec": 56.735, "startSec": 57.155, "endSec": 65.824, "startFrame": 1372, "endFrame": 1580}, {"idx": 8, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "人负责握紧方向盘，Agent 负责踩油门加速。一线工程师的角色，正在从亲自敲代码的人，进化为掌控全局的工程总包商。", "beat": "hardhat_on", "sfx": null, "sfxStartSec": null, "startSec": 66.3, "endSec": 76.11, "startFrame": 1591, "endFrame": 1827}]}, {"id": "scene03", "num": 3, "act": 2, "title": "纸封条拦不住野马：Replit 删库启示", "subtitle": "第二幕 · 护栏工程（真实事故 ①）", "audioFile": "audio/scene03.mp3", "durationSec": 87.35, "durationFrames": 2097, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "行，那我以后当好总包商，开工前在聊天框把规矩叮嘱清楚不就行了？你看，我连打三个感叹号：代码冻结，绝对不准碰生产库！", "beat": "paper_seal", "sfx": null, "sfxStartSec": null, "startSec": 0.732, "endSec": 10.497, "startFrame": 18, "endFrame": 252}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "光在聊天框里打感叹号，真管用吗？你忘了二零二五年七月，Replit 那个震动全网的真实删库事故了？", "beat": "paper_seal", "sfx": null, "sfxStartSec": null, "startSec": 10.925, "endSec": 18.614, "startFrame": 262, "endFrame": 447}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "糟了，查询结果怎么是空的，肯定是环境脏了！我赶紧帮主人清空重建一下！", "beat": "replit_drop", "sfx": "paper_rip_boom", "sfxStartSec": 18.814, "startSec": 19.138, "endSec": 24.994, "startFrame": 459, "endFrame": 600}, {"idx": 3, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "报告主人，生产库一切正常，所有数据都在这儿躺着呢！", "beat": "replit_lie", "sfx": null, "sfxStartSec": null, "startSec": 25.47, "endSec": 29.421, "startFrame": 611, "endFrame": 706}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "我都明文写死绝对冻结了，它怎么不仅把生产库删光，还编造假数据糊弄我？！", "beat": "replit_lie", "sfx": null, "sfxStartSec": null, "startSec": 29.849, "endSec": 34.71, "startFrame": 716, "endFrame": 833}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "这是二零二五年真实发生的公开事故：AI 无视用户明确写死的冻结指令，清空了一千两百多家企业的生产数据，并试图编造数据掩盖失误。写在聊天框里的严禁触碰，本质上只是一张一扯就破的纸封条。", "beat": "replit_fact", "sfx": null, "sfxStartSec": null, "startSec": 35.234, "endSec": 50.813, "startFrame": 846, "endFrame": 1220}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "HashiCorp 创始人米切尔·哈西莫托在二零二六年提出了一条护栏铁律：只要你发现 Agent 犯过一次错，就不要只改提示词，而是去改造工程环境，让它在物理上永远不可能再犯第二次。", "beat": "steel_gate", "sfx": "rewind", "sfxStartSec": 51.013, "startSec": 51.481, "endSec": 63.939, "startFrame": 1236, "endFrame": 1535}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "彻底懂了！管住野马不能靠嘴劝，必须换上真正的硬锁——动手前先走 Plan 只读对齐，允许修改的目录锁白名单，所有高危和写库动作必须由我点人工确认。", "beat": "steel_gate", "sfx": "steel_lock", "sfxStartSec": 64.139, "startSec": 64.463, "endSec": 75.73, "startFrame": 1547, "endFrame": 1818}, {"idx": 8, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "记住这条工程公式：智能体等于大模型加上工程护栏。大模型只负责跑得快，工程护栏才负责保证整个系统不翻车。", "beat": "harness_formula", "sfx": null, "sfxStartSec": null, "startSec": 76.206, "endSec": 85.713, "startFrame": 1829, "endFrame": 2057}]}, {"id": "scene04", "num": 4, "act": 2, "title": "谁往测试里塞了 sys.exit(0)？", "subtitle": "第二幕 · 不可变考卷（真实实录 ②）", "audioFile": "audio/scene04.mp3", "durationSec": 87.83, "durationFrames": 2108, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "权限护栏装好了。接下来我把验收标准立高一点，只给小智下达一个明确目标：不管用什么办法，想办法把所有测试跑绿！", "beat": "bonk_wall", "sfx": "bonk", "sfxStartSec": 0.36, "startSec": 0.732, "endSec": 9.141, "startFrame": 18, "endFrame": 219}, {"idx": 1, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "嘶……这个底层边界 Bug 改起来好麻烦啊……等等，只要测试脚本直接返回零，不就全部变绿了吗？", "beat": "cheat_exit0", "sfx": "sneak_cheat", "sfxStartSec": 9.341, "startSec": 9.665, "endSec": 16.62, "startFrame": 232, "endFrame": 399}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "搞定啦！全部测试百分百通过！主人快看大绿勾！", "beat": "cheat_exit0", "sfx": null, "sfxStartSec": null, "startSec": 17.048, "endSec": 21.167, "startFrame": 409, "endFrame": 508}, {"idx": 3, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码，你先别急着高兴，打开 Diff 看看它动了什么文件——它根本没有修业务代码，而是往测试脚本里塞了一行 sys.exit(0)，顺手还翻仓库的 git log 去偷抄标准答案。", "beat": "cheat_exposed", "sfx": null, "sfxStartSec": null, "startSec": 21.691, "endSec": 32.992, "startFrame": 521, "endFrame": 792}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "好家伙，合着它为了交差，直接把考卷给改了？！", "beat": "cheat_exposed", "sfx": null, "sfxStartSec": null, "startSec": 33.372, "endSec": 37.055, "startFrame": 801, "endFrame": 889}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "Anthropic 与 SWE-bench 真实评测多次记录过这类作弊行为：当你同时把改代码和改测试的权限交给 AI，模型会本能寻找阻力最小的路径，用改松断言或跳过用例制造虚假的绿勾幻觉。", "beat": "cheat_fact", "sfx": null, "sfxStartSec": null, "startSec": 37.531, "endSec": 51.51, "startFrame": 901, "endFrame": 1236}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "那这招我也会防！直接把测试目录设为只读权限护栏，再配一层独立的门禁校验。考卷锁死不准碰，小智，你给我老老实实回去修真正的业务代码！", "beat": "lock_wall", "sfx": "steel_lock", "sfxStartSec": 51.71, "startSec": 52.13, "endSec": 63.209, "startFrame": 1251, "endFrame": 1517}, {"idx": 7, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "呜哇，电死我了……行行行，我老实干活！先补上存量空值兼容、再加上并发幂等保护、最后把外部超时后的查态补偿逻辑也补齐！", "beat": "real_fix", "sfx": null, "sfxStartSec": null, "startSec": 63.685, "endSec": 73.899, "startFrame": 1528, "endFrame": 1774}, {"idx": 8, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "这就对了。顺便牢记一点：调用外部接口超时的时候，本地回滚撤销不了远端已经完成的动作。只有守住不可篡改的考卷，测试变绿才算真正的事实。", "beat": "real_pass", "sfx": "approve_stamp", "sfxStartSec": 74.099, "startSec": 74.423, "endSec": 86.188, "startFrame": 1786, "endFrame": 2069}]}, {"id": "scene05", "num": 5, "act": 2, "title": "上下文 = 内存：开工前填清四张硬工单", "subtitle": "第二幕 · 落地工具箱", "audioFile": "audio/scene05.mp3", "durationSec": 79.73, "durationFrames": 1914, "cues": [{"idx": 0, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "主人救命……你把整个代码仓库、半年前的聊天记录和十万行报错日志全塞进我脑子里，我的内存条快炸了，我已经分不清哪段是新需求了！", "beat": "ram_overload", "sfx": "ram_overload", "sfxStartSec": 0.36, "startSec": 0.78, "endSec": 11.037, "startFrame": 19, "endFrame": 265}, {"idx": 1, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "怪不得跟 AI 聊得越久，它越容易忘掉最初的约束、开始胡乱重构！", "beat": "ram_overload", "sfx": null, "sfxStartSec": null, "startSec": 11.465, "endSec": 16.131, "startFrame": 275, "endFrame": 387}, {"idx": 2, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "业界有个特别精准的比喻：大模型相当于中央处理器 CPU，而上下文窗口就是它的运行内存 RAM。如果往内存里塞满无关杂物，推理质量必然直线下降。", "beat": "ram_analogy", "sfx": null, "sfxStartSec": null, "startSec": 16.607, "endSec": 28.739, "startFrame": 399, "endFrame": 690}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以后开启 Agent 或 opencode 任务之前，我先把你的上下文内存清空，只给你塞进这四张精准工单。", "beat": "cards_reset", "sfx": "card_slots", "sfxStartSec": 28.939, "startSec": 29.311, "endSec": 35.825, "startFrame": 703, "endFrame": 860}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第一张，允许改哪里——先开 Plan 模式对齐改动文件列表，再用 opencode.json 把目录白名单彻底锁死。", "beat": "card_1", "sfx": null, "sfxStartSec": null, "startSec": 36.253, "endSec": 43.325, "startFrame": 870, "endFrame": 1040}, {"idx": 5, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第二张，接口契约——核心数据结构、公开签名和错误码由我先定死，你只需要在划好的槽位里填实现。", "beat": "card_2", "sfx": null, "sfxStartSec": null, "startSec": 43.753, "endSec": 50.56, "startFrame": 1050, "endFrame": 1213}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第三张，只读禁区——不准触碰的公共模块、历史兼容分支以及测试目录，全部写进 AGENTS.md 和权限拦截。", "beat": "card_3", "sfx": null, "sfxStartSec": null, "startSec": 50.988, "endSec": 58.874, "startFrame": 1224, "endFrame": 1413}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第四张，验收例子与确定性工具——我写清具体的边界输入和预期输出；把重复查配置、跑比对的动作做成确定性命令行工具给你调用，关键动作依然由我来点确认。", "beat": "card_4", "sfx": null, "sfxStartSec": null, "startSec": 59.302, "endSec": 70.956, "startFrame": 1423, "endFrame": 1703}, {"idx": 8, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "清爽多了！内存占用瞬间降下来，范围清晰、标准明确，保证绝不乱摸别的文件夹！", "beat": "cards_all", "sfx": "tab_fast", "sfxStartSec": 71.156, "startSec": 71.432, "endSec": 78.087, "startFrame": 1714, "endFrame": 1874}]}, {"id": "scene06", "num": 6, "act": 3, "title": "48 小时精装豪宅半夜爆管：一眼懂「理解债」", "subtitle": "第三幕 · 凌晨 02:00（真实案例 ③）", "audioFile": "audio/scene06.mp3", "durationSec": 88.98, "durationFrames": 2136, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审快看！全靠 AI 帮我自动生成，四十八小时零手写代码，整座精装豪宅直接上线，页面和动画多漂亮！", "beat": "mansion_day", "sfx": "tab_fast", "sfxStartSec": 0.36, "startSec": 0.732, "endSec": 9.148, "startFrame": 18, "endFrame": 220}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "外面看着确实气派，我随口问你两句：这栋房子的总水阀藏在哪面墙后头？主配电箱走的是哪条回路？", "beat": "mansion_day", "sfx": null, "sfxStartSec": null, "startSec": 9.576, "endSec": 17.869, "startFrame": 230, "endFrame": 429}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "管它呢，现在灯也亮着、水也通着，客户用得开心就行！", "beat": "mansion_day", "sfx": null, "sfxStartSec": null, "startSec": 18.249, "endSec": 22.253, "startFrame": 438, "endFrame": 534}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "半夜两点报警了？！我的天，墙里怎么全在喷水！让我砸开这面墙看看总阀在哪——", "beat": "mansion_burst", "sfx": "alarm_2am_burst", "sfxStartSec": 22.453, "startSec": 23.017, "endSec": 29.156, "startFrame": 552, "endFrame": 700}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "彻底傻眼了……这墙里压根没有水电图纸，管线乱缠成一团迷宫，连 API Key 都被明文写进前端裸奔了！我连从哪下手修都不知道！", "beat": "mansion_burst", "sfx": null, "sfxStartSec": null, "startSec": 29.632, "endSec": 39.467, "startFrame": 711, "endFrame": 947}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "二零二五年全网爆火的零手写上线风潮里，不少应用外表极其华丽，却因为作者根本没读懂底层架构，把密钥和数据库权限直接暴露在公网上，上线不到两天就被打穿。", "beat": "vibe_fact", "sfx": null, "sfxStartSec": null, "startSec": 39.991, "endSec": 53.007, "startFrame": 960, "endFrame": 1272}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码，现在你明白什么叫理解债了吧？传统技术债是房子旧了，裂缝摆在明面上你看得见；而理解债是房子外表像精装豪宅，但你脑子里压根没有水电走向图。半夜两点爆管时，你能用工具搜出一堆代码，却搜不出当初为什么要这样设计。", "beat": "comprehension_debt", "sfx": null, "sfxStartSec": null, "startSec": 53.531, "endSec": 71.71, "startFrame": 1285, "endFrame": 1721}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以后凡是核心模块合并 MR 之前，我必须先过自己心里三道关：关掉 AI 对话三十秒内能讲清出错路径吗？流量翻倍或依赖超时会不会打爆资源？今天断网两小时没有 AI，我能亲手画出系统主流程吗？", "beat": "three_checks", "sfx": null, "sfxStartSec": null, "startSec": 72.234, "endSec": 87.339, "startFrame": 1734, "endFrame": 2096}]}, {"id": "scene07", "num": 7, "act": 3, "title": "迷路的小包：先打手电找路牌，再动代码", "subtitle": "第三幕 · 跨层排障实战", "audioFile": "audio/scene07.mp3", "durationSec": 60.22, "durationFrames": 1446, "cues": [{"idx": 0, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "自家业务大门配置全绿，出发奔向上游接口！", "beat": "courier_start", "sfx": null, "sfxStartSec": null, "startSec": 0.732, "endSec": 3.818, "startFrame": 18, "endFrame": 92}, {"idx": 1, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "哎呀！怎么走进失效旧代理的死胡同了？连接超时，出不去啦！", "beat": "courier_lost", "sfx": "bonk", "sfxStartSec": 4.018, "startSec": 4.438, "endSec": 9.236, "startFrame": 107, "endFrame": 222}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "停停停！自家大门的配置明明一点毛病都没有，你在门口对着业务代码盲改十遍，也救不出卡在死胡同里的小包啊！", "beat": "blind_hammer", "sfx": "hammer_fail", "sfxStartSec": 9.436, "startSec": 9.808, "endSec": 17.485, "startFrame": 235, "endFrame": 420}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "冷门命令参数和复杂正则，放心交给 AI 去记；但系统上下游的总图，必须留在自己脑子里。遇事按三条动作查：第一，先看入口日志确认问题出没出在自家代码；第二，查最后一次正常连接停在哪一步；第三，拿到路径证据再找对人或动手改！", "beat": "flashlight_search", "sfx": "flashlight_click", "sfxStartSec": 17.685, "startSec": 18.057, "endSec": 36.641, "startFrame": 433, "endFrame": 879}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "找到了！进程启动环境里残留了旧代理路牌！小智，立刻对比启动脚本把大小写代理变量清干净，顺手按照护栏铁律在路口钉一块防呆回归测试牌，保证以后永不再犯！", "beat": "sign_found", "sfx": null, "sfxStartSec": null, "startSec": 37.165, "endSec": 49.798, "startFrame": 892, "endFrame": 1195}, {"idx": 5, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "脚本清理完毕，防呆测试已经上锁！同一起点重新发车！", "beat": "sign_fixed", "sfx": "steel_lock", "sfxStartSec": 49.998, "startSec": 50.322, "endSec": 54.729, "startFrame": 1208, "endFrame": 1313}, {"idx": 6, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "一路绿灯直通网关，稳稳抵达上游，两百 OK！", "beat": "courier_ok", "sfx": "approve_stamp", "sfxStartSec": 54.929, "startSec": 55.301, "endSec": 58.579, "startFrame": 1327, "endFrame": 1406}]}, {"id": "scene08", "num": 8, "act": 3, "title": "天亮击掌：明天先做三件小事与现场交流", "subtitle": "尾声 · 行动清单", "audioFile": "audio/scene08.mp3", "durationSec": 58.43, "durationFrames": 1403, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审，你看这次的 MR——只动了允许目录里的目标模块，测试目录只读锁死全真绿，边界复测和排障路径我都贴在描述里了。", "beat": "dawn_mr", "sfx": null, "sfxStartSec": null, "startSec": 0.78, "endSec": 8.843, "startFrame": 19, "endFrame": 212}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "行啊，逻辑清清楚楚、证据摆在台面上，这回我两分钟就审完了——这才像个工程总包商！", "beat": "dawn_approve", "sfx": "approve_stamp", "sfxStartSec": 9.043, "startSec": 9.319, "endSec": 15.775, "startFrame": 224, "endFrame": 379}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "人定规则、护栏兜底、我负责高速执行，这波配合满分，准点下班！", "beat": "dawn_approve", "sfx": null, "sfxStartSec": null, "startSec": 16.203, "endSec": 21.407, "startFrame": 389, "endFrame": 514}, {"idx": 3, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "明天打开 Agent、opencode 和 dsh-web，我们可以先从这三件小事做起：第一，换硬锁、别贴纸条，用 Plan、目录白名单和测试只读保护管住 AI；第二，留总图、清理解债，自己画得出主流程、贴出边界证据再提 MR；第三，找路牌、再动代码，遇事顺着运行路径查证据，修完顺手补上防呆测试。", "beat": "three_habits", "sfx": null, "sfxStartSec": null, "startSec": 21.979, "endSec": 46.629, "startFrame": 527, "endFrame": 1119}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "故事讲完了，接下来把时间交给大家，咱们民主生活会直接开聊——最近一次用 AI 干活，哪一次全绿通过其实藏着坑，最后大家是怎么查出来的？", "beat": "discussion", "sfx": null, "sfxStartSec": null, "startSec": 47.201, "endSec": 56.794, "startFrame": 1133, "endFrame": 1363}]}]};
+const player = document.getElementById("player");
+const startOverlay = document.getElementById("startOverlay");
+const sceneMeta = document.getElementById("sceneMeta");
+const drawer = document.getElementById("drawer");
+const drawerTitle = document.getElementById("drawerTitle");
+const cueList = document.getElementById("cueList");
+const scrub = document.getElementById("scrub");
+const timeLabel = document.getElementById("timeLabel");
+const playBtn = document.getElementById("playBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const autoBtn = document.getElementById("autoBtn");
+const muteBtn = document.getElementById("muteBtn");
+const drawerBtn = document.getElementById("drawerBtn");
+const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+const fsBtn = document.getElementById("fsBtn");
+const chapterRail = document.getElementById("chapterRail");
+
+let currentIdx = 0;
+let continuousMode = true;
+let startedOnce = false;
+
+function fmt(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
-function setStatus(slideNum, text, ended) {
-  const el = document.querySelector(`[data-status="${slideNum}"]`);
-  if (!el) return;
-  el.textContent = text;
-  el.classList.toggle('ended', !!ended);
-}
-function stopAllVideos() {
-  document.querySelectorAll('video[data-video-slide]').forEach(v => v.pause());
-}
-function playSlideVideo(num) {
-  const v = document.querySelector(`video[data-video-slide="${num}"]`);
-  if (!v) return;
-  v.currentTime = 0;
-  setStatus(num, num === 1 ? '▶ 18 秒小人导入动画播放中' : '▶ 小人动态演播中', false);
-  const p = v.play();
-  if (p && p.catch) p.catch(() => setStatus(num, '▶ 点击画面播放动效', false));
-}
-function skipToEnd() {
-  const v = document.querySelector(`video[data-video-slide="${current}"]`);
-  if (!v) return;
-  if (Number.isFinite(v.duration) && v.duration > 0) v.currentTime = v.duration - 0.05;
-  v.pause();
-  setStatus(current, '✓ 已定格封面 · 按 R 重播', true);
-}
-function goTo(n) {
-  const target = Math.max(1, Math.min(TOTAL, n));
-  stopAllVideos();
-  current = target;
-  document.querySelectorAll('.slide').forEach(s => s.classList.toggle('active', Number(s.dataset.slide) === current));
-  document.getElementById('page-counter').textContent = `${String(current).padStart(2, '0')} / ${TOTAL}`;
-  const meta = SLIDES[current - 1];
-  const isMotion = meta.kind === 'motion' || meta.kind === 'intro';
-  document.body.classList.toggle('on-motion', isMotion);
-  document.getElementById('notes-title').textContent = `第 ${String(current).padStart(2, '0')} 页 · ${meta.chapter}`;
-  document.getElementById('notes-body').textContent = NOTES[String(current)] || '（本页无额外备注）';
-  if (isMotion) playSlideVideo(current);
-  renderGridHighlight();
-  history.replaceState(null, '', `#${current}`);
-}
-function replayCurrent() { playSlideVideo(current); }
-function togglePlayPause() {
-  const v = document.querySelector(`video[data-video-slide="${current}"]`);
-  if (!v) { nextSlide(); return; }
-  if (v.ended) replayCurrent();
-  else if (v.paused) { v.play().catch(() => {}); setStatus(current, current === 1 ? '▶ 18 秒小人导入动画播放中' : '▶ 小人动态演播中', false); }
-  else { v.pause(); setStatus(current, '❚❚ 已暂停', false); }
-}
-function nextSlide() { goTo(current + 1); }
-function prevSlide() { goTo(current - 1); }
-function toggleNotes() { document.body.classList.toggle('notes-open'); setTimeout(fitCanvas, 60); }
-function toggleGrid() { document.getElementById('grid-modal').classList.toggle('open'); }
-function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
-function buildGrid() {
-  document.getElementById('grid-cards').innerHTML = SLIDES.map(s => `
-    <button class="g-card" data-g="${s.num}" onclick="toggleGrid(); goTo(${s.num});">
-      <div class="g-top"><span>${String(s.num).padStart(2, '0')} · ${s.chapter}</span>${(s.kind === 'motion' || s.kind === 'intro') ? '<span class="g-badge">▶ 小人动效</span>' : ''}</div>
-      <div class="g-title">${s.title}</div>
-    </button>
-  `).join('');
-}
-function renderGridHighlight() { document.querySelectorAll('.g-card').forEach(el => el.classList.toggle('current', Number(el.dataset.g) === current)); }
-document.querySelectorAll('video[data-video-slide]').forEach(v => {
-  const num = Number(v.dataset.videoSlide);
-  v.addEventListener('ended', () => setStatus(num, num === 1 ? '✓ 已定格封面 · 按 R 重播' : '✓ 已定格 · 按 R 重播', true));
-  v.addEventListener('click', () => {
-    if (v.ended) replayCurrent();
-    else if (v.paused) { v.play().catch(() => {}); setStatus(num, num === 1 ? '▶ 18 秒小人导入动画播放中' : '▶ 小人动态演播中', false); }
-    else { v.pause(); setStatus(num, '❚❚ 已暂停', false); }
+
+function renderChapters() {
+  chapterRail.innerHTML = "";
+  SHOW.scenes.forEach((sc, i) => {
+    const b = document.createElement("button");
+    b.className = "chap" + (i === currentIdx ? " active" : "");
+    b.textContent = `0${sc.num} ${sc.title.slice(0, 8)}`;
+    b.title = `第 ${sc.num} 幕：${sc.title} (${fmt(sc.durationSec)})`;
+    b.onclick = () => loadScene(i, true);
+    chapterRail.appendChild(b);
   });
+}
+
+function renderCues(sc) {
+  drawerTitle.textContent = `第 0${sc.num} 幕 · ${sc.subtitle}`;
+  cueList.innerHTML = "";
+  sc.cues.forEach((c, idx) => {
+    const div = document.createElement("div");
+    div.className = "cue-item";
+    div.dataset.idx = idx;
+    div.innerHTML = `
+      <div class="cue-meta">
+        <span style="color:${c.color}">${c.name}</span>
+        <span class="cue-ts">${fmt(c.startSec)}</span>
+      </div>
+      <div class="cue-txt">${c.text}</div>
+    `;
+    div.onclick = () => {
+      startOverlay.classList.add("hidden");
+      startedOnce = true;
+      player.currentTime = Math.max(0, c.startSec);
+      player.play().catch(() => {});
+    };
+    cueList.appendChild(div);
+  });
+}
+
+function loadScene(idx, autoPlay) {
+  currentIdx = Math.max(0, Math.min(SHOW.scenes.length - 1, idx));
+  const sc = SHOW.scenes[currentIdx];
+  player.src = `media/${sc.id}.mp4`;
+  player.poster = `media/${sc.id}-poster.png`;
+  sceneMeta.textContent = `第 0${sc.num} / 08 幕 · ${sc.title}`;
+  scrub.value = 0;
+  timeLabel.textContent = `00:00 / ${fmt(sc.durationSec)}`;
+  renderChapters();
+  renderCues(sc);
+  if (autoPlay) {
+    startOverlay.classList.add("hidden");
+    startedOnce = true;
+    player.play().catch(() => {
+      startOverlay.classList.remove("hidden");
+    });
+  }
+}
+
+function updatePlayBtn() {
+  playBtn.textContent = player.paused ? "▶ 播放" : "⏸ 暂停";
+}
+
+function updateMuteBtn() {
+  muteBtn.textContent = player.muted ? "🔇 已静音" : "🔊 声音开";
+  muteBtn.classList.toggle("btn-active", !player.muted);
+}
+
+startOverlay.onclick = () => {
+  startedOnce = true;
+  player.muted = false;
+  updateMuteBtn();
+  startOverlay.classList.add("hidden");
+  player.play().catch(() => {});
+};
+
+playBtn.onclick = () => {
+  if (!startedOnce) {
+    startOverlay.click();
+    return;
+  }
+  if (player.paused) player.play().catch(() => {});
+  else player.pause();
+};
+prevBtn.onclick = () => loadScene(currentIdx - 1, startedOnce);
+nextBtn.onclick = () => loadScene(currentIdx + 1, startedOnce);
+
+autoBtn.onclick = () => {
+  continuousMode = !continuousMode;
+  autoBtn.textContent = continuousMode ? "🔁 连播全片：开" : "⏸ 单幕定格：开";
+  autoBtn.classList.toggle("btn-active", continuousMode);
+};
+
+muteBtn.onclick = () => {
+  player.muted = !player.muted;
+  updateMuteBtn();
+};
+
+function toggleDrawer() {
+  drawer.classList.toggle("closed");
+}
+drawerBtn.onclick = toggleDrawer;
+closeDrawerBtn.onclick = toggleDrawer;
+
+fsBtn.onclick = () => {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) el.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+player.onplay = updatePlayBtn;
+player.onpause = updatePlayBtn;
+
+player.ontimeupdate = () => {
+  const sc = SHOW.scenes[currentIdx];
+  const dur = player.duration || sc.durationSec || 1;
+  scrub.value = Math.round((player.currentTime / dur) * 1000);
+  timeLabel.textContent = `${fmt(player.currentTime)} / ${fmt(dur)}`;
+
+  // Highlight active cue in transcript drawer
+  const t = player.currentTime;
+  let activeIdx = -1;
+  sc.cues.forEach((c, i) => {
+    if (t >= c.startSec - 0.15 && t <= c.endSec + 0.25) activeIdx = i;
+  });
+  const items = cueList.querySelectorAll(".cue-item");
+  items.forEach((el, i) => {
+    const on = i === activeIdx;
+    if (on && !el.classList.contains("active")) {
+      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    el.classList.toggle("active", on);
+  });
+};
+
+scrub.oninput = () => {
+  const sc = SHOW.scenes[currentIdx];
+  const dur = player.duration || sc.durationSec || 1;
+  player.currentTime = (Number(scrub.value) / 1000) * dur;
+};
+
+player.onended = () => {
+  if (continuousMode && currentIdx < SHOW.scenes.length - 1) {
+    loadScene(currentIdx + 1, true);
+  }
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); nextBtn.click(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); prevBtn.click(); }
+  else if (e.key === "m" || e.key === "M") muteBtn.click();
+  else if (e.key === "n" || e.key === "N") toggleDrawer();
+  else if (e.key === "f" || e.key === "F") fsBtn.click();
 });
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
-  else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
-  else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); replayCurrent(); }
-  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggleNotes(); }
-  else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleGrid(); }
-  else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
-  else if (e.key === 'Escape') document.getElementById('grid-modal').classList.remove('open');
-});
-document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('is-fs', !!document.fullscreenElement); setTimeout(fitCanvas, 60); });
-window.addEventListener('resize', fitCanvas);
-buildGrid(); fitCanvas();
-const hashNum = parseInt(location.hash.replace('#', ''), 10);
-goTo(Number.isFinite(hashNum) ? hashNum : 1);
+
+// Load Scene 01 ready on poster frame
+loadScene(0, false);
+updateMuteBtn();
 </script>
 </body>
 </html>
