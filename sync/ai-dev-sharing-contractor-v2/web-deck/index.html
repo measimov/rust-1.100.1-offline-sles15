@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>从写代码的人，进化为工程总包商（朴实克制版）</title>
+<title>从写代码的人，进化为工程总包商（精选双动效极简版）</title>
 <style>
 :root {
   --bg: #FFFFFF;
@@ -14,261 +14,216 @@
   --body: #47505E;
   --muted: #848E9C;
   --red: #C7000B;
+  --red-tint: #FDF2F3;
   --green: #1E7E34;
   --sans: 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', -apple-system, sans-serif;
   --mono: 'Noto Sans Mono CJK SC', 'DejaVu Sans Mono', Consolas, monospace;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  width: 100%; height: 100%; overflow: hidden;
-  background: #14171D; color: var(--ink);
-  font-family: var(--sans);
-  user-select: none;
-}
+html, body { width: 100%; height: 100%; overflow: hidden; background: #14171D; color: var(--ink); font-family: var(--sans); user-select: none; }
 #app { width: 100vw; height: 100vh; display: flex; flex-direction: column; position: relative; }
-#stage-viewport {
-  flex: 1; display: flex; align-items: center; justify-content: center;
-  position: relative; overflow: hidden; padding: 16px 16px 68px 16px;
-}
+#stage-viewport { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 16px 16px 68px 16px; }
 body.notes-open #stage-viewport { padding-right: 416px; }
 body.is-fs #stage-viewport { padding: 0; }
 body.is-fs #dock { opacity: 0; pointer-events: none; transition: opacity .25s; }
 body.is-fs:hover #dock { opacity: 0.96; pointer-events: auto; }
 
-#deck-canvas {
-  width: 1920px; height: 1080px; background: var(--bg);
-  position: relative; transform-origin: center center;
-  box-shadow: 0 24px 80px rgba(0,0,0,0.42); overflow: hidden; flex-shrink: 0;
-}
+#deck-canvas { width: 1920px; height: 1080px; background: var(--bg); position: relative; transform-origin: center center; box-shadow: 0 24px 80px rgba(0,0,0,0.42); overflow: hidden; flex-shrink: 0; }
 .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; background: var(--bg); display: none; }
 .slide.active { display: block; }
 
-/* Header — quiet & disciplined */
 .s-head { position: absolute; left: 96px; right: 96px; top: 44px; }
 .s-top-row { display: flex; justify-content: space-between; align-items: center; height: 32px; margin-bottom: 14px; }
 .s-eyebrow { font-size: 24px; font-weight: 700; color: var(--muted); }
 .s-title-row { display: flex; align-items: center; gap: 24px; min-height: 92px; }
 .s-bar { width: 8px; height: 82px; background: var(--red); flex-shrink: 0; }
-.s-title { font-size: 40px; font-weight: 800; color: var(--ink); line-height: 1.22; letter-spacing: -0.2px; }
+.s-title { font-size: 40px; font-weight: 800; color: var(--ink); line-height: 1.22; }
 .s-line { height: 2px; background: var(--line); margin-top: 18px; }
 
 .motion-hud { display: flex; align-items: center; gap: 16px; }
 .motion-status { font-size: 22px; font-weight: 700; color: var(--red); }
 .motion-status.ended { color: var(--green); }
-.hud-replay {
-  font-family: var(--sans); font-size: 20px; font-weight: 600;
-  color: var(--body); background: transparent; border: 1.5px solid var(--line-strong);
-  padding: 4px 14px; border-radius: 6px; cursor: pointer;
-}
+.hud-replay { font-family: var(--sans); font-size: 20px; font-weight: 600; color: var(--body); background: transparent; border: 1.5px solid var(--line-strong); padding: 4px 14px; border-radius: 6px; cursor: pointer; }
 .hud-replay:hover { border-color: var(--ink); color: var(--ink); }
 
-/* Main Stage (1728x712 == 2.427:1 matching 1600x660 Remotion!) */
 .s-stage { position: absolute; left: 96px; top: 248px; width: 1728px; height: 712px; }
 .motion-stage { display: flex; align-items: center; justify-content: center; background: #fff; }
 .stage-video { width: 1728px; height: 712px; display: block; object-fit: contain; background: #fff; }
+.s-page-num { position: absolute; right: 96px; bottom: 26px; font-family: var(--mono); font-size: 22px; color: var(--muted); }
 
-.s-page-num {
-  position: absolute; right: 96px; bottom: 26px;
-  font-family: var(--mono); font-size: 22px; color: var(--muted);
-}
+.red { color: var(--red); } .green { color: var(--green); } .muted { color: var(--muted); }
+.bold { font-weight: 800; } .strong { font-weight: 700; }
+.mono { font-family: var(--mono); } .red-bg { background: var(--red); } .ink-bg { background: var(--ink); } .gray-bg { background: var(--line-strong); }
+.v-rule { background: var(--line); width: 2px; height: 100%; }
+.h-rule { height: 2px; background: var(--line); margin: 48px 0; }
+.pl { padding-left: 68px; }
 
-/* Utilities */
-.red { color: var(--red); }
-.muted { color: var(--muted); }
-.bold { font-weight: 800; color: var(--ink); }
-.strong { font-weight: 700; color: var(--ink); }
-.mono { font-family: var(--mono); }
-.red-bg { background: var(--red); }
-.ink-bg { background: var(--ink); }
-.gray-bg { background: var(--line-strong); }
-
-/* Slide 1 Cover */
+/* Slide 1 */
 .cover-page { width: 100%; height: 100%; display: flex; }
 .cover-edge { width: 20px; height: 100%; background: var(--red); flex-shrink: 0; }
-.cover-inner { flex: 1; padding: 172px 144px 104px 124px; display: flex; flex-direction: column; }
-.cover-kicker { font-size: 28px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
-.cover-accent { width: 96px; height: 8px; background: var(--red); margin: 40px 0 36px 0; }
-.cover-h1 { font-size: 88px; font-weight: 800; color: var(--ink); line-height: 1.2; letter-spacing: -1px; }
-.cover-lead { font-size: 34px; color: var(--body); line-height: 1.58; margin-top: 48px; }
-.cover-meta {
-  margin-top: auto; padding-top: 38px; border-top: 2px solid var(--line);
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px;
-}
-.mk { font-size: 23px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
-.mv { font-size: 29px; font-weight: 800; color: var(--ink); }
+.cover-inner { flex: 1; padding: 210px 144px 120px 132px; display: flex; flex-direction: column; }
+.cover-kicker { font-size: 28px; font-weight: 700; color: var(--muted); }
+.cover-accent { width: 96px; height: 8px; background: var(--red); margin: 40px 0 38px 0; }
+.cover-h1 { font-size: 92px; font-weight: 800; color: var(--ink); line-height: 1.22; letter-spacing: -1px; }
+.cover-short-line { width: 680px; height: 2px; background: var(--line); margin: 72px 0 42px 0; }
+.cover-question { font-size: 44px; font-weight: 800; color: var(--red); }
+.cover-sub { font-size: 28px; color: var(--muted); margin-top: 22px; }
 
-/* Slide 3 Open 2x2 Swiss Grid */
-.swiss-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 100%; padding: 20px 0; }
-.s-cell { padding: 34px 56px 34px 0; display: flex; flex-direction: column; justify-content: center; }
-.s-cell.pl { padding-left: 64px; padding-right: 12px; }
-.s-cell.pt { padding-top: 46px; }
-.b-r { border-right: 2px solid var(--line); }
-.b-b { border-bottom: 2px solid var(--line); }
-.c-src { font-size: 25px; font-weight: 700; color: var(--muted); margin-bottom: 20px; }
-.c-hero { font-size: 46px; font-weight: 800; color: var(--ink); margin-bottom: 22px; line-height: 1.2; }
-.c-desc { font-size: 29px; color: var(--body); line-height: 1.5; }
+/* Slide 2 */
+.big-compare-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 48px; }
+.big-compare-row { display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center; height: 390px; }
+.bc-side { padding-left: 80px; }
+.bc-label { font-size: 32px; font-weight: 800; margin-bottom: 24px; }
+.bc-num { font-size: 132px; font-weight: 800; line-height: 1.05; margin-bottom: 26px; }
+.bc-desc { font-size: 30px; color: var(--body); }
+.bc-quote-zone { border-top: 2px solid var(--line); padding-top: 38px; }
+.bc-q-eyebrow { font-size: 26px; font-weight: 700; color: var(--muted); margin-bottom: 16px; }
+.bc-q-text { font-size: 48px; font-weight: 800; color: var(--ink); }
 
-/* Slide 5 Clean Table */
+/* Slide 3 */
+.dora-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 48px; }
+.dora-row { display: grid; grid-template-columns: 1fr 2px 1fr; height: 430px; align-items: center; }
+.dora-col { padding-left: 60px; }
+.dora-num { font-size: 136px; font-weight: 800; line-height: 1; margin-bottom: 28px; }
+.dora-h { font-size: 36px; font-weight: 800; margin-bottom: 22px; }
+.dora-p { font-size: 29px; color: var(--body); line-height: 1.55; }
+.dora-foot { border-top: 2px solid var(--line); padding-top: 32px; display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; }
+.dora-foot span { font-size: 23px; }
+
+/* Slide 4 */
+.pr-dialog-grid { display: grid; grid-template-columns: 1fr 2px 1fr; height: 100%; padding: 26px 0; }
+.pr-col { padding-right: 68px; display: flex; flex-direction: column; }
+.pr-head { font-size: 31px; font-weight: 800; padding-bottom: 24px; margin-bottom: 46px; }
+.muted-line { border-bottom: 2.5px solid var(--line-strong); }
+.red-line { border-bottom: 3px solid var(--red); }
+.dl-turn { display: flex; gap: 36px; margin-bottom: 44px; align-items: flex-start; }
+.focal-turn { border-left: 8px solid var(--red); padding-left: 26px; }
+.dl-role { font-size: 26px; font-weight: 800; width: 110px; flex-shrink: 0; padding-top: 4px; }
+.dl-text { font-size: 34px; line-height: 1.5; }
+.dl-foot { margin-top: auto; font-size: 28px; line-height: 1.52; }
+
+/* Slide 5 & 8 Clean Tables */
 .clean-table { display: flex; flex-direction: column; height: 100%; padding-top: 12px; }
-.t-head {
-  display: grid; grid-template-columns: 280px 1fr 1.1fr; gap: 56px;
-  padding-bottom: 24px; border-bottom: 3px solid var(--ink);
-  font-size: 30px; font-weight: 800;
-}
-.t-row {
-  display: grid; grid-template-columns: 280px 1fr 1.1fr; gap: 56px;
-  padding: 46px 0; border-bottom: 2px solid var(--line); align-items: center; flex: 1;
-}
+.t-head { display: grid; grid-template-columns: 280px 1fr 1.1fr; gap: 56px; padding-bottom: 24px; border-bottom: 3px solid var(--ink); font-size: 30px; font-weight: 800; }
+.t-head.c3 { grid-template-columns: 500px 490px 1fr; }
+.t-row { display: grid; grid-template-columns: 280px 1fr 1.1fr; gap: 56px; padding: 40px 0; border-bottom: 2px solid var(--line); align-items: center; flex: 1; }
+.t-row.c3 { grid-template-columns: 500px 490px 1fr; }
 .t-row.last { border-bottom: none; }
-.col-dim { font-size: 30px; }
-.col-old { font-size: 29px; line-height: 1.5; }
-.col-new.focal {
-  font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.5;
-  border-left: 7px solid var(--red); padding-left: 28px;
-}
+.col-dim { font-size: 30px; } .col-old { font-size: 28px; line-height: 1.5; }
+.col-new.focal { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.5; border-left: 7px solid var(--red); padding-left: 28px; }
+.c3-h { font-size: 33px; font-weight: 800; margin-bottom: 14px; }
+.c3-p { font-size: 28px; color: var(--body); line-height: 1.5; }
+.c3-m { font-size: 28px; color: var(--muted); line-height: 1.55; }
 
-/* Slide 6 Thick Ends, Thin Middle */
+/* Slide 6 */
 .ends-wrap { display: flex; flex-direction: column; height: 100%; padding-top: 38px; gap: 56px; }
 .ends-bar { display: grid; grid-template-columns: 1.15fr 0.78fr 1.15fr; gap: 36px; align-items: center; }
-.end-block {
-  height: 88px; background: var(--red); color: #fff; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800;
-}
+.end-block { height: 90px; background: var(--red); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; }
 .mid-block { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.mid-label { font-size: 26px; font-weight: 700; color: var(--muted); }
+.mid-label { font-size: 28px; font-weight: 700; color: var(--muted); }
 .mid-thin { width: 100%; height: 28px; background: var(--line-strong); border-radius: 14px; }
 .ends-cols { display: grid; grid-template-columns: 1.15fr 0.78fr 1.15fr; gap: 36px; flex: 1; }
-.ec-h { font-size: 34px; font-weight: 800; color: var(--ink); margin-bottom: 18px; }
+.ec-h { font-size: 34px; font-weight: 800; margin-bottom: 18px; }
 .ec-line { width: 100%; height: 3px; margin-bottom: 30px; }
 .ec-list { display: flex; flex-direction: column; gap: 28px; font-size: 29px; color: var(--body); line-height: 1.45; }
 .ec-muted { font-size: 28px; color: var(--muted); line-height: 1.65; }
 
-/* Slide 8 Signal + 3 Actions */
-.sensor-minimal { display: grid; grid-template-columns: 560px 1fr; gap: 112px; height: 100%; padding-top: 24px; align-items: center; }
-.sig-col { position: relative; display: flex; flex-direction: column; gap: 56px; height: 610px; justify-content: space-between; }
-.sig-spine { position: absolute; left: 50%; top: 40px; bottom: 40px; width: 3px; background: var(--line-strong); transform: translateX(-50%); }
-.sig-node {
-  position: relative; z-index: 2; border-radius: 10px; padding: 28px 32px; text-align: center;
-}
-.sig-node.pale { background: var(--pale); border: 2px solid var(--line-strong); }
-.sig-node.hot { background: var(--red); color: #fff; }
-.sig-node.ink-outline { background: #fff; border: 2.5px solid var(--ink); }
-.sn-h { font-size: 31px; font-weight: 800; margin-bottom: 8px; }
-.sn-p { font-size: 25px; color: var(--muted); }
-.sig-node.hot .sn-p { color: rgba(255,255,255,0.88); }
-.act-col { display: flex; flex-direction: column; height: 610px; justify-content: space-between; }
-.act-row { display: flex; gap: 32px; padding-bottom: 42px; border-bottom: 2px solid var(--line); }
-.act-row.last { border-bottom: none; padding-bottom: 0; }
-.act-num { font-family: var(--mono); font-size: 46px; font-weight: 800; color: var(--red); line-height: 1; width: 76px; flex-shrink: 0; }
-.act-h { font-size: 33px; font-weight: 800; color: var(--ink); margin-bottom: 12px; }
-.act-p { font-size: 28px; color: var(--body); line-height: 1.5; }
+/* Slide 9 */
+.scope-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 44px; }
+.scope-top { display: grid; grid-template-columns: 700px 108px 1fr; align-items: center; }
+.sc-kicker { font-size: 27px; font-weight: 800; margin-bottom: 22px; }
+.sc-box { border-radius: 12px; padding: 48px 46px; }
+.sc-box.pale { background: var(--pale); border: 2px solid var(--line-strong); }
+.sc-box.red-tint { background: var(--red-tint); border: 3px solid var(--red); }
+.sc-title { font-size: 42px; font-weight: 800; margin-bottom: 18px; }
+.sc-sub { font-size: 28px; color: var(--body); }
+.sc-mono { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--ink); }
+.sc-arrow { text-align: center; font-size: 64px; font-weight: 700; color: var(--muted); padding-top: 44px; }
+.scope-impact { border-top: 2px solid var(--line); padding-top: 36px; }
+.scope-impact p { font-size: 30px; line-height: 1.58; color: var(--ink); }
 
-/* Slide 10 Four-Row Typographic Ledger */
-.ledger-4 { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding: 12px 0; }
-.l-row {
-  display: grid; grid-template-columns: 92px 330px 1fr 370px; gap: 28px;
-  align-items: center; padding: 26px 0; border-bottom: 2px solid var(--line); flex: 1;
-}
+/* Slide 10 */
+.ledger-4 { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding: 10px 0; }
+.l-row { display: grid; grid-template-columns: 92px 270px 1fr 370px; gap: 28px; align-items: center; padding: 24px 0; border-bottom: 2px solid var(--line); flex: 1; }
 .l-row.last { border-bottom: none; }
 .l-num { font-family: var(--mono); font-size: 44px; font-weight: 800; color: var(--red); }
-.l-title { font-size: 32px; font-weight: 800; color: var(--ink); }
-.l-desc { font-size: 28px; color: var(--body); line-height: 1.45; }
+.l-title { font-size: 32px; font-weight: 800; }
+.l-desc { font-size: 27px; color: var(--body); line-height: 1.45; }
 .l-tag { font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--muted); text-align: right; }
 
-/* Slide 12 Horizontal 4-Step Spine */
-.spine-wrap { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 66px; }
-.spine-stage { position: relative; }
-.spine-line { position: absolute; left: 96px; right: 160px; top: 96px; height: 4px; background: var(--line-strong); }
-.spine-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; position: relative; z-index: 2; }
-.sp-role { font-size: 25px; font-weight: 800; margin-bottom: 24px; }
-.sp-dot {
-  width: 72px; height: 72px; border-radius: 50%; color: #fff;
-  font-family: var(--mono); font-size: 26px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  border: 6px solid #fff; margin-bottom: 34px;
-}
-.sp-h { font-size: 33px; font-weight: 800; color: var(--ink); margin-bottom: 18px; }
-.sp-p { font-size: 27px; color: var(--body); line-height: 1.55; }
-.spine-foot { padding-top: 32px; border-top: 2px solid var(--line); font-size: 30px; font-weight: 700; color: var(--ink); }
+/* Slide 11 Single 6-row table */
+.diff-table-wrap { display: flex; flex-direction: column; height: 100%; padding-top: 8px; }
+.dt-head { display: grid; grid-template-columns: 580px 520px 1fr; gap: 28px; padding: 0 16px 20px 16px; border-bottom: 3px solid var(--ink); font-size: 27px; font-weight: 800; }
+.dt-row { display: grid; grid-template-columns: 580px 520px 1fr; gap: 28px; padding: 20px 16px; border-bottom: 1.5px solid var(--line); font-size: 25px; align-items: center; }
+.dt-row.hi { background: var(--red-tint); }
+.dt-row.last { border-bottom: none; }
+.dt-proof { margin-top: auto; border-top: 2px solid var(--line-strong); padding-top: 26px; display: flex; gap: 36px; align-items: baseline; font-size: 27px; }
 
-/* Slide 13 & 14 Clean Two-Column */
-.two-col-minimal { display: grid; grid-template-columns: 740px 2px 1fr; gap: 76px; height: 100%; padding: 24px 0; }
-.v-rule { background: var(--line); height: 100%; }
-.h-rule { height: 2px; background: var(--line); margin: 48px 0; }
-.kicker { font-size: 26px; font-weight: 800; margin-bottom: 14px; }
-.big-stat { font-size: 48px; font-weight: 800; line-height: 1.25; margin-bottom: 18px; }
-.sub-p { font-size: 28px; color: var(--body); line-height: 1.5; }
-.v-arr { font-size: 46px; font-weight: 800; color: var(--red); margin: 28px 0; }
-.right-head { font-size: 33px; font-weight: 800; color: var(--ink); margin-bottom: 42px; }
-.q-list { display: flex; flex-direction: column; gap: 36px; }
-.q-row { display: flex; gap: 24px; padding-bottom: 34px; border-bottom: 2px solid var(--line); align-items: flex-start; }
+/* Slide 12 */
+.spine-wrap { display: flex; flex-direction: column; height: 100%; justify-content: center; }
+.spine-stage { position: relative; }
+.spine-line { position: absolute; left: 36px; right: 363px; top: 96px; height: 4px; background: var(--line-strong); }
+.spine-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; position: relative; z-index: 2; }
+.sp-role { font-size: 26px; font-weight: 800; margin-bottom: 24px; }
+.sp-dot { width: 72px; height: 72px; border-radius: 50%; color: #fff; font-family: var(--mono); font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 6px solid #fff; margin-bottom: 38px; }
+.sp-h { font-size: 38px; font-weight: 800; margin-bottom: 20px; }
+.sp-p { font-size: 28px; color: var(--body); line-height: 1.55; }
+
+/* Slide 13 & 14 */
+.two-col-minimal { display: grid; grid-template-columns: 710px 2px 1fr; gap: 68px; height: 100%; padding: 24px 0; }
+.kicker { font-size: 28px; font-weight: 700; margin-bottom: 24px; }
+.clock-2am { font-size: 108px; font-weight: 800; line-height: 1.05; margin-bottom: 38px; }
+.clock-q { font-size: 44px; font-weight: 800; color: var(--ink); margin-bottom: 28px; }
+.sub-p { font-size: 28px; color: var(--body); line-height: 1.55; }
+.right-head { font-size: 33px; font-weight: 800; margin-bottom: 42px; }
+.q-list { display: flex; flex-direction: column; gap: 34px; }
+.q-row { display: flex; gap: 24px; padding-bottom: 32px; border-bottom: 2px solid var(--line); align-items: flex-start; }
 .q-row.last { border-bottom: none; padding-bottom: 0; }
 .q-check { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 6px; flex-shrink: 0; margin-top: 6px; }
 .q-title { font-size: 29px; font-weight: 800; margin-bottom: 10px; }
 .q-desc { font-size: 27px; color: var(--body); line-height: 1.48; }
 
-.tier-h { font-size: 30px; font-weight: 800; margin-bottom: 18px; }
+.tier-h { font-size: 31px; font-weight: 800; margin-bottom: 18px; }
 .tier-p { font-size: 28px; line-height: 1.72; }
 .tier-core { border-left: 8px solid var(--red); padding-left: 30px; }
-.bars-wrap { position: relative; display: flex; flex-direction: column; gap: 40px; }
-.ref-75 { position: absolute; left: 75%; top: -8px; bottom: -10px; width: 0; border-left: 2px dashed var(--muted); }
-.bar-top { display: flex; justify-content: space-between; font-size: 27px; margin-bottom: 14px; }
-.bar-track { height: 20px; background: var(--pale); border-radius: 10px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 10px; }
-.bars-note { margin-top: 46px; font-size: 27px; color: var(--body); line-height: 1.5; }
+.act3-list { display: flex; flex-direction: column; gap: 36px; }
+.act3-row { display: flex; gap: 28px; padding-bottom: 34px; border-bottom: 2px solid var(--line); }
+.act3-row.last { border-bottom: none; padding-bottom: 0; }
+.act3-num { font-size: 38px; font-weight: 800; line-height: 1.1; }
+.act3-h { font-size: 31px; font-weight: 800; margin-bottom: 10px; }
+.act3-p { font-size: 25.5px; color: var(--body); line-height: 1.48; }
 
-/* Slide 16 Closing */
+/* Slide 16 */
 .closing-open { display: flex; flex-direction: column; height: 100%; justify-content: space-between; padding-top: 24px; }
 .closing-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 72px; }
-.cl-num { font-family: var(--mono); font-size: 66px; font-weight: 800; line-height: 1; margin-bottom: 24px; }
+.cl-num { font-family: var(--mono); font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 22px; }
 .muted-num { color: var(--line-strong); }
-.cl-h { font-size: 37px; font-weight: 800; color: var(--ink); line-height: 1.3; margin-bottom: 26px; }
-.cl-bar { width: 88px; height: 4px; margin-bottom: 28px; }
-.cl-p { font-size: 28px; color: var(--body); line-height: 1.58; }
-.closing-line { padding-top: 34px; border-top: 2px solid var(--line); font-size: 30px; font-weight: 700; color: var(--ink); }
+.cl-h { font-size: 36px; font-weight: 800; line-height: 1.3; margin-bottom: 24px; }
+.cl-bar { width: 88px; height: 4px; margin-bottom: 24px; }
+.cl-p { font-size: 28px; color: var(--body); line-height: 1.56; }
+.closing-ask { border-top: 2px solid var(--line); padding-top: 34px; }
+.ask-kicker { font-size: 26px; font-weight: 800; margin-bottom: 14px; }
+.ask-q { font-size: 46px; font-weight: 800; color: var(--ink); }
 
 /* Dock, Notes, Grid */
-#dock {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-  background: rgba(24, 28, 36, 0.92); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
-  padding: 8px 14px; display: flex; align-items: center; gap: 8px;
-  color: #E6EDF3; z-index: 100; font-size: 14px; white-space: nowrap; flex-wrap: nowrap;
-}
-.dock-btn {
-  background: rgba(255,255,255,0.08); color: #E6EDF3; border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 7px; padding: 6px 11px; cursor: pointer; font-family: var(--sans);
-  font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
-  white-space: nowrap; flex-shrink: 0;
-}
+#dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(24, 28, 36, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 8px 14px; display: flex; align-items: center; gap: 8px; color: #E6EDF3; z-index: 100; font-size: 14px; white-space: nowrap; flex-wrap: nowrap; }
+.dock-btn { background: rgba(255,255,255,0.08); color: #E6EDF3; border: 1px solid rgba(255,255,255,0.12); border-radius: 7px; padding: 6px 11px; cursor: pointer; font-family: var(--sans); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; }
 .dock-btn:hover { background: rgba(255,255,255,0.18); }
 .dock-btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
 .dock-counter { font-family: var(--mono); font-size: 13px; color: #9CA3AF; padding: 0 6px; min-width: 60px; text-align: center; }
 .dock-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.16); margin: 0 2px; }
 
-#notes-drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: 400px;
-  background: #1B1F26; color: #E6EDF3; border-left: 1px solid #30363D;
-  transform: translateX(100%); transition: transform 0.25s ease;
-  z-index: 95; display: flex; flex-direction: column;
-}
+#notes-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 400px; background: #1B1F26; color: #E6EDF3; border-left: 1px solid #30363D; transform: translateX(100%); transition: transform 0.25s ease; z-index: 95; display: flex; flex-direction: column; }
 body.notes-open #notes-drawer { transform: translateX(0); }
 .notes-head { padding: 16px 20px; border-bottom: 1px solid #30363D; display: flex; justify-content: space-between; align-items: center; }
 .notes-head h3 { font-size: 15px; font-weight: 700; }
 .notes-content { flex: 1; overflow-y: auto; padding: 20px; font-size: 15px; line-height: 1.75; color: #D1D5DB; white-space: pre-wrap; }
 
-#grid-modal {
-  position: fixed; inset: 0; background: rgba(15, 18, 24, 0.94);
-  z-index: 120; display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto;
-}
+#grid-modal { position: fixed; inset: 0; background: rgba(15, 18, 24, 0.94); z-index: 120; display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
 #grid-modal.open { display: flex; }
 .grid-head { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 22px; }
 .grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.g-card {
-  background: #232833; border: 1.5px solid #343C4A; border-radius: 10px;
-  padding: 16px; cursor: pointer; color: #E6EDF3; text-align: left;
-  display: flex; flex-direction: column; gap: 8px;
-}
+.g-card { background: #232833; border: 1.5px solid #343C4A; border-radius: 10px; padding: 16px; cursor: pointer; color: #E6EDF3; text-align: left; display: flex; flex-direction: column; gap: 8px; }
 .g-card:hover, .g-card.current { border-color: var(--red); background: #2A2328; }
 .g-top { display: flex; justify-content: space-between; font-size: 12px; color: #9CA3AF; font-family: var(--mono); }
 .g-badge { color: #FF7B72; font-weight: 700; }
@@ -277,34 +232,24 @@ body.notes-open #notes-drawer { transform: translateX(0); }
 </head>
 <body>
 <div id="app">
-  <div id="stage-viewport">
-    <div id="deck-canvas">
-      <section class="slide" data-slide="1" data-kind="cover">
+  <div id="stage-viewport"><div id="deck-canvas"><section class="slide" data-slide="1" data-kind="cover">
       <div class="cover-page">
         <div class="cover-edge"></div>
         <div class="cover-inner">
-          <div class="cover-kicker">研发全员复盘  /  民主生活会分享</div>
+          <div class="cover-kicker">研发全员复盘  /  民主生活会</div>
           <div class="cover-accent"></div>
           <h1 class="cover-h1">从写代码的人，<br>进化为工程总包商</h1>
-          <p class="cover-lead">大家都在用 AI 写代码，今天我们一起坦诚照照镜子：<br>怎么把代码写稳，把团队协作变顺，让自己更值钱。</p>
-          <div class="cover-meta">
-            <div><div class="mk">面向听众</div><div class="mv">全体一线研发工程师</div></div>
-            <div><div class="mk">分享节奏</div><div class="mv">15–20 分钟 · 务实复盘</div></div>
-            <div><div class="mk">结合工具</div><div class="mv">Agent · opencode · dsh-web</div></div>
-          </div>
+          <div class="cover-short-line"></div>
+          <div class="cover-question">下一次提 PR 前，我该先验什么？</div>
+          <div class="cover-sub">基于 Agent · opencode · dsh-web 的一线工程复盘</div>
         </div>
       </div>
     </section>
-<section class="slide" data-slide="2" data-kind="motion">
+<section class="slide" data-slide="2" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
               <span class="s-eyebrow">开场共鸣 · 真实体感</span>
               
-              <div class="motion-hud">
-                <span class="motion-status" data-status="2">▶ 动态图解</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
@@ -312,85 +257,89 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             </div>
             <div class="s-line"></div>
           </header>
-        
-              <div class="s-stage motion-stage">
-                <video
-                  class="stage-video"
-                  data-video-slide="2"
-                  src="videos/anim01-pr-jam.mp4"
-                  poster="posters/anim01-pr-jam-poster.png"
-                  playsinline
-                  muted
-                  preload="auto"
-                ></video>
-              </div>
-            <div class="s-page-num">02 / 16</div></section>
+        <div class="s-stage">
+      <div class="big-compare-wrap">
+        <div class="big-compare-row">
+          <div class="bc-side">
+            <div class="bc-label muted">AI 生成初稿</div>
+            <div class="bc-num">10 秒</div>
+            <div class="bc-desc">一次吐出几百行，本地顺手跑通</div>
+          </div>
+          <div class="v-rule"></div>
+          <div class="bc-side pl">
+            <div class="bc-label red">同事验证和返工</div>
+            <div class="bc-num red">2 小时</div>
+            <div class="bc-desc strong">逐行查边界、对旧接口、排隐蔽漏洞</div>
+          </div>
+        </div>
+        <div class="bc-quote-zone">
+          <div class="bc-q-eyebrow">评审里最常见的一句</div>
+          <div class="bc-q-text">“老订单缺这个字段时，跑过吗？”</div>
+        </div>
+      </div>
+    </div><div class="s-page-num">02 / 16</div></section>
 <section class="slide" data-slide="3" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">业界真实对照 · 全球工程师共同处境</span>
+              <span class="s-eyebrow">公开调研对照 · DORA 2025</span>
               
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">不只是我们觉得累，全世界几千名工程师用 AI 时都遇到了同样的问题</h2>
+              <h2 class="s-title">不只是我们觉得累，行业公开调研也看到了同样的信任缺口</h2>
             </div>
             <div class="s-line"></div>
           </header>
         <div class="s-stage">
-      <div class="swiss-2x2">
-        <div class="s-cell b-r b-b">
-          <div class="c-src">01  Google DORA 全球调研（4,867 人）</div>
-          <div class="c-hero red">90% 在用 · 30% 不放心</div>
-          <div class="c-desc">工程习惯没跟上时，AI 写得越快，后面评审返工和线上波动越多。</div>
+      <div class="dora-wrap">
+        <div class="dora-row">
+          <div class="dora-col">
+            <div class="dora-num mono">90%</div>
+            <div class="dora-h">受访者在工作中使用 AI</div>
+            <div class="dora-p">AI 已经进入日常研发工作流，<br>写代码和出初稿的速度普遍提升。</div>
+          </div>
+          <div class="v-rule"></div>
+          <div class="dora-col pl">
+            <div class="dora-num mono red">30%</div>
+            <div class="dora-h red">对 AI 生成代码低信任或不信任</div>
+            <div class="dora-p strong">接近三成受访者对生成代码只抱少量信任<br>甚至完全不信任，验证负担不会自动消失。</div>
+          </div>
         </div>
-        <div class="s-cell b-b pl">
-          <div class="c-src">02  微软 VS Code 团队做法</div>
-          <div class="c-hero">只看 1 个月后留存的代码</div>
-          <div class="c-desc">生成了多少行不算数，合入主干一个月后还留着没被改掉才算真成果。</div>
-        </div>
-        <div class="s-cell b-r pt">
-          <div class="c-src">03  字节飞书 CLI 实践</div>
-          <div class="c-hero">固定工具执行 + 人点确认</div>
-          <div class="c-desc">别只在聊天框里复制粘贴，要把常用操作做成确定性命令交给 Agent 跑。</div>
-        </div>
-        <div class="s-cell pt pl">
-          <div class="c-src">04  Meta 内部踩坑教训</div>
-          <div class="c-hero red">AI 用量排行榜已叫停</div>
-          <div class="c-desc">比谁用 AI 多没有意义，大家只会刷数冲榜，最后还得看代码好不好。</div>
+        <div class="dora-foot">
+          <strong>写得快不会自动带来质量稳定，把验证做扎实才是眼下的关键。</strong>
+          <span class="muted">数据来源：DORA 2025 公开报告（N = 4,867）</span>
         </div>
       </div>
     </div><div class="s-page-num">03 / 16</div></section>
-<section class="slide" data-slide="4" data-kind="motion">
+<section class="slide" data-slide="4" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">团队协作复盘 · 民主生活会实话</span>
+              <span class="s-eyebrow">团队协作复盘 · 示例 PR 对话</span>
               
-              <div class="motion-hud">
-                <span class="motion-status" data-status="4">▶ 动态图解</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">自己没看懂就把 AI 写的代码提上去，其实是在把排错的活推给同事</h2>
+              <h2 class="s-title">自己没看懂就把代码提上去，其实是在把验证的活推给同事</h2>
             </div>
             <div class="s-line"></div>
           </header>
-        
-              <div class="s-stage motion-stage">
-                <video
-                  class="stage-video"
-                  data-video-slide="4"
-                  src="videos/anim02-trust-drop.mp4"
-                  poster="posters/anim02-trust-drop-poster.png"
-                  playsinline
-                  muted
-                  preload="auto"
-                ></video>
-              </div>
-            <div class="s-page-num">04 / 16</div></section>
+        <div class="s-stage">
+      <div class="pr-dialog-grid">
+        <div class="pr-col">
+          <div class="pr-head muted-line muted">常见做法 · 把验证推给审阅人</div>
+          <div class="dl-turn"><span class="dl-role muted">审阅人</span><div class="dl-text">“这笔老订单跑过吗？”</div></div>
+          <div class="dl-turn"><span class="dl-role muted">作者</span><div class="dl-text muted">“AI 刚写完，本地跑通了，<br>帮我看看有没有问题吧。”</div></div>
+          <div class="dl-foot muted">结果：边界排查和踩坑成本全压在同事身上，<br>久了大家看到你的 PR 就不敢轻易点通过。</div>
+        </div>
+        <div class="v-rule"></div>
+        <div class="pr-col pl">
+          <div class="pr-head red-line red">更好的做法 · 作者自己把验证接回来</div>
+          <div class="dl-turn"><span class="dl-role muted">审阅人</span><div class="dl-text bold">“这笔老订单跑过吗？”</div></div>
+          <div class="dl-turn focal-turn"><span class="dl-role red">作者</span><div class="dl-text bold">“我补了缺字段的用例，<br>复测结果贴在这里。”</div></div>
+          <div class="dl-foot strong">结果：同事只需复核关键设计和遗漏边界，<br>评审变快，团队协作也更顺畅。</div>
+        </div>
+      </div>
+    </div><div class="s-page-num">04 / 16</div></section>
 <section class="slide" data-slide="5" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
@@ -399,31 +348,31 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">AI 只是干活很快的施工队，我们工程师才是画图纸、定标准、签字验收的总包商</h2>
+              <h2 class="s-title">AI 是干活很快的施工队，我们自己才是定边界、写验收、签字合并的总包商</h2>
             </div>
             <div class="s-line"></div>
           </header>
         <div class="s-stage">
       <div class="clean-table">
         <div class="t-head">
-          <div class="col-dim">对比维度</div>
-          <div class="col-old">旧习惯：只管敲代码的人</div>
-          <div class="col-new red">新定位：对结果负责的总包商</div>
+          <div class="col-dim">三个动作</div>
+          <div class="col-old muted">只管敲代码的习惯</div>
+          <div class="col-new red">工程总包商的做法</div>
         </div>
         <div class="t-row">
-          <div class="col-dim bold">看什么产出</div>
-          <div class="col-old muted">盯着每天写了多少行代码，<br>AI 一键吐出上千行觉得很爽。</div>
-          <div class="col-new focal">只看代码合入主干稳不稳，<br>能不能按期交付且线上不出事。</div>
+          <div class="col-dim bold">01 我定边界</div>
+          <div class="col-old muted">把一句含糊需求直接丢给 AI，<br>让它自由发挥改十几个文件。</div>
+          <div class="col-new focal">先把需求拆清楚，锁死接口结构<br>和允许改动的目录范围。</div>
         </div>
         <div class="t-row">
-          <div class="col-dim bold">怎么看工具</div>
-          <div class="col-old muted">把 AI 当成不用动脑的代写机，<br>本地跑通就直接提交。</div>
-          <div class="col-new focal">把 Agent / opencode 当施工队，<br>先画清图纸、定好验收标准。</div>
+          <div class="col-dim bold">02 我写验收</div>
+          <div class="col-old muted">本地拿顺手数据跑通一次，<br>就把边界留给评审和测试去发现。</div>
+          <div class="col-new focal">先立好容易出错的边界测试用例，<br>明确“怎样才算通过”。</div>
         </div>
         <div class="t-row last">
-          <div class="col-dim bold">出事谁负责</div>
+          <div class="col-dim bold">03 我签字合并</div>
           <div class="col-old muted">线上报错下意识甩锅：<br>“这段是 AI 写的，当时看着没问题。”</div>
-          <div class="col-new focal">每行改动自己读懂再签字合并，<br>出了问题自己扛、自己能修好。</div>
+          <div class="col-new focal">每行改动自己读懂再点合并，<br>出了问题自己扛、自己能修。</div>
         </div>
       </div>
     </div><div class="s-page-num">05 / 16</div></section>
@@ -435,26 +384,26 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">需求拆解和上线收尾最容易出事，我们必须守住一头一尾，把中间写代码交给 AI</h2>
+              <h2 class="s-title">把中间写代码交给 Agent，工程师必须守住“人定规则”和“人验结果”这两头</h2>
             </div>
             <div class="s-line"></div>
           </header>
         <div class="s-stage">
       <div class="ends-wrap">
         <div class="ends-bar">
-          <div class="end-block">第一公里 · 人死守</div>
+          <div class="end-block">人定规则</div>
           <div class="mid-block">
-            <div class="mid-label">中间写代码 · 交给 AI</div>
+            <div class="mid-label">Agent 实现</div>
             <div class="mid-thin"></div>
           </div>
-          <div class="end-block">最后一公里 · 人死守</div>
+          <div class="end-block">人验结果</div>
         </div>
         <div class="ends-cols">
           <div class="end-col">
             <div class="ec-h">把含糊需求拆清楚</div>
             <div class="ec-line red-bg"></div>
             <div class="ec-list">
-              <div>• 找出产品需求里前后打架的地方</div>
+              <div>• 找出需求里前后打架的地方</div>
               <div>• 提前定好核心字段和状态流转</div>
               <div>• 写明边界条件和异常怎么报错</div>
             </div>
@@ -462,15 +411,15 @@ body.notes-open #notes-drawer { transform: translateX(0); }
           <div class="end-col mid-col">
             <div class="ec-h muted">算力已经拉平速度</div>
             <div class="ec-line gray-bg"></div>
-            <div class="ec-muted">规则清楚的纯函数、<br>常规增删改查和样板，<br>交给 Agent / opencode<br>五分钟就能写完。</div>
+            <div class="ec-muted">规则清楚的纯函数、<br>常规增删改查和样板，<br>交给 Agent / opencode<br>几分钟就能写完。</div>
           </div>
           <div class="end-col">
             <div class="ec-h">扛住真实上线麻烦</div>
             <div class="ec-line red-bg"></div>
             <div class="ec-list">
-              <div>• 兼容历史表里的老数据和空值</div>
-              <div>• 核对并发锁、权限与安全底线</div>
-              <div>• 留好灰度开关和一键回滚预案</div>
+              <div>• 验证并发争抢、老数据空值</div>
+              <div>• 核对权限边界与超时兜底</div>
+              <div>• 留好灰度开关和回退预案</div>
             </div>
           </div>
         </div>
@@ -479,17 +428,17 @@ body.notes-open #notes-drawer { transform: translateX(0); }
 <section class="slide" data-slide="7" data-kind="motion">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">实战案例 A · 理想原型 vs 真实上线</span>
+              <span class="s-eyebrow">实战案例 A · 并发争抢动态演算</span>
               
               <div class="motion-hud">
-                <span class="motion-status" data-status="7">▶ 动态图解</span>
+                <span class="motion-status" data-status="7">▶ 动态演算</span>
                 <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
               </div>
             
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">AI 五分钟写出的代码在本地全绿，放到真实环境里却藏着三个常见隐患</h2>
+              <h2 class="s-title">最后一件库存，怎么生成了两张订单？</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -498,8 +447,8 @@ body.notes-open #notes-drawer { transform: translateX(0); }
                 <video
                   class="stage-video"
                   data-video-slide="7"
-                  src="videos/anim03-spherical-chicken.mp4"
-                  poster="posters/anim03-spherical-chicken-poster.png"
+                  src="videos/anim07-last-item.mp4"
+                  poster="posters/anim07-last-item-poster.png"
                   playsinline
                   muted
                   preload="auto"
@@ -509,87 +458,86 @@ body.notes-open #notes-drawer { transform: translateX(0); }
 <section class="slide" data-slide="8" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">人不可替代的核心价值</span>
+              <span class="s-eyebrow">补齐其余两类真实边界</span>
               
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">AI 只能读懂屏幕上的代码文字，只有工程师能把真实环境里的限制告诉它</h2>
+              <h2 class="s-title">除了并发抢库存，老数据缺字段和下游超时也必须提前写进验收条件</h2>
             </div>
             <div class="s-line"></div>
           </header>
         <div class="s-stage">
-      <div class="sensor-minimal">
-        <div class="sig-col">
-          <div class="sig-spine"></div>
-          <div class="sig-node pale">
-            <div class="sn-h">真实线上环境</div>
-            <div class="sn-p">脏数据 · 老包袱 · 并发与安全</div>
-          </div>
-          <div class="sig-node hot">
-            <div class="sn-h">工程师：筛选与翻译</div>
-            <div class="sn-p">把现实限制写成明确规则和测试</div>
-          </div>
-          <div class="sig-node ink-outline">
-            <div class="sn-h">Agent / opencode / dsh</div>
-            <div class="sn-p">规则越清楚，干活越快越稳</div>
-          </div>
+      <div class="clean-table">
+        <div class="t-head c3">
+          <div>上线常遇到什么</div>
+          <div class="muted">初稿通常会怎么坏</div>
+          <div class="red">怎样才算验收通过</div>
         </div>
-        <div class="act-col">
-          <div class="act-row">
-            <div class="act-num">01</div>
-            <div><div class="act-h">先找出需求里打架的地方</div><div class="act-p">动手写第一行代码前，把文档里含糊或矛盾的口径收成明确字段和状态。</div></div>
+        <div class="t-row c3 tall">
+          <div>
+            <div class="c3-h">01  老订单缺字段</div>
+            <div class="c3-p">历史表里旧记录缺少新字段或值为 null，上线一查就碰到。</div>
           </div>
-          <div class="act-row">
-            <div class="act-num">02</div>
-            <div><div class="act-h">把历史老坑写进明确要求</div><div class="act-p">老表空值、兼容分支、上下游超时限制直接告诉 Agent，绝不指望它自己猜。</div></div>
+          <div class="c3-m">直接空指针崩溃，或者静默算错金额，影响存量客户。</div>
+          <div class="col-new focal">明确约定默认值或可处理错误码，拿真实历史空值样例跑通单测。</div>
+        </div>
+        <div class="t-row c3 tall last">
+          <div>
+            <div class="c3-h">02  下游接口超时</div>
+            <div class="c3-p">本地先扣完库存，调用远端支付或通知接口时发生超时。</div>
           </div>
-          <div class="act-row last">
-            <div class="act-num">03</div>
-            <div><div class="act-h">提前留好出事能回退的开关</div><div class="act-p">每次改动前多问一句“线上出错怎么秒回退”，坚持留好特性开关和幂等保护。</div></div>
-          </div>
+          <div class="c3-m">误以为“本地回滚就行”，但远端可能其实已经执行成功。</div>
+          <div class="col-new focal">本地回滚撤销不了远端已完成动作：必须先查对方状态，再幂等重试或补偿。</div>
         </div>
       </div>
     </div><div class="s-page-num">08 / 16</div></section>
-<section class="slide" data-slide="9" data-kind="motion">
+<section class="slide" data-slide="9" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">失控原因复盘 · 为什么越改越乱</span>
+              <span class="s-eyebrow">失控原因复盘</span>
               
-              <div class="motion-hud">
-                <span class="motion-status" data-status="9">▶ 动态图解</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">什么规矩都不定就让 AI 自由发挥，它聊久了会忘事，经常修好一处又改坏另一处</h2>
+              <h2 class="s-title">不先划清改动范围，AI 改着改着就会动到不该改的公共代码</h2>
             </div>
             <div class="s-line"></div>
           </header>
-        
-              <div class="s-stage motion-stage">
-                <video
-                  class="stage-video"
-                  data-video-slide="9"
-                  src="videos/anim04-whac-a-mole.mp4"
-                  poster="posters/anim04-whac-a-mole-poster.png"
-                  playsinline
-                  muted
-                  preload="auto"
-                ></video>
-              </div>
-            <div class="s-page-num">09 / 16</div></section>
+        <div class="s-stage">
+      <div class="scope-wrap">
+        <div class="scope-top">
+          <div class="sc-col">
+            <div class="sc-kicker muted">你给的原需求</div>
+            <div class="sc-box pale">
+              <div class="sc-title">只加一条优惠券规则</div>
+              <div class="sc-sub">预期只在结算模块内部做局部改动。</div>
+            </div>
+          </div>
+          <div class="sc-arrow">→</div>
+          <div class="sc-col wide">
+            <div class="sc-kicker red">没划范围、多轮修错后的结果</div>
+            <div class="sc-box red-tint">
+              <div class="sc-title red">公共订单字段被顺手改名</div>
+              <div class="sc-mono">src/shared/order_dto.py  ·  orderAmt → finalAmount</div>
+            </div>
+          </div>
+        </div>
+        <div class="scope-impact">
+          <div class="sc-kicker red">对旧调用方的影响</div>
+          <p>当前模块本地单测全绿，但所有依赖旧字段名 <code class="mono bold">orderAmt</code> 的上游服务和前端接口会直接反序列化报错。<br>不提前划死允许修改的目录，模型越积极重构，爆炸半径越大。</p>
+        </div>
+      </div>
+    </div><div class="s-page-num">09 / 16</div></section>
 <section class="slide" data-slide="10" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">管住 Agent 的四条实用规矩</span>
+              <span class="s-eyebrow">启动任务前照抄这四个字段</span>
               
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">每次打开 Agent 或 opencode 之前，我们先花两分钟立好这四条规矩</h2>
+              <h2 class="s-title">启动 Agent 或 opencode 任务前，先把这四个字段写清楚</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -597,60 +545,61 @@ body.notes-open #notes-drawer { transform: translateX(0); }
       <div class="ledger-4">
         <div class="l-row">
           <div class="l-num">01</div>
-          <div class="l-title">每次只改一小块</div>
-          <div class="l-desc">用 Agent Plan 模式把大需求拆小，一次只盯一个目录；工具慢时更省返工。</div>
-          <div class="l-tag">Plan 模式切小范围</div>
+          <div class="l-title">允许改哪里</div>
+          <div class="l-desc">用 Agent Plan 模式对齐只动哪几个文件，再用 opencode.json 把目录白名单锁死。</div>
+          <div class="l-tag">Plan 模式 + 权限白名单</div>
         </div>
         <div class="l-row">
           <div class="l-num">02</div>
-          <div class="l-title">人先把接口定死</div>
-          <div class="l-desc">数据结构、返回字段和错误码由人先写死，只让 AI 在框里填具体实现。</div>
+          <div class="l-title">接口约定</div>
+          <div class="l-desc">核心数据结构、返回字段和错误码由人先写死，只让 AI 在槽位里填实现。</div>
           <div class="l-tag">先定 Types / Schema</div>
         </div>
         <div class="l-row">
           <div class="l-num">03</div>
-          <div class="l-title">把红线写进配置</div>
-          <div class="l-desc">不能改的文件和危险命令写死在规则和权限表里，不靠口头反复叮嘱。</div>
-          <div class="l-tag">AGENTS.md + opencode.json</div>
+          <div class="l-title">禁止项</div>
+          <div class="l-desc">不准碰的公共模块、历史兼容分支和高危命令写死在规则文件里，不靠嘴说。</div>
+          <div class="l-tag">AGENTS.md + 命令拦截</div>
         </div>
         <div class="l-row last">
           <div class="l-num">04</div>
-          <div class="l-title">用测试当自动裁判</div>
-          <div class="l-desc">提前写好边界单测，让它改完自己跑测试，跑全绿了再交给人验收。</div>
-          <div class="l-tag">单测与类型检查自动跑</div>
+          <div class="l-title">验收例子</div>
+          <div class="l-desc">写清具体输入和预期输出；把重复查配置、跑比对做成确定性 CLI 工具给 Agent 调，关键动作由人点确认。</div>
+          <div class="l-tag">确定性工具 + 人工确认</div>
         </div>
       </div>
     </div><div class="s-page-num">10 / 16</div></section>
-<section class="slide" data-slide="11" data-kind="motion">
+<section class="slide" data-slide="11" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">实战案例 B · 目录改动范围对比</span>
+              <span class="s-eyebrow">实战案例 B · 范围与权限对照</span>
               
-              <div class="motion-hud">
-                <span class="motion-status" data-status="11">▶ 动态图解</span>
-                <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
-              </div>
-            
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">给 Agent 先开计划模式、锁死修改目录再写测试，AI 立刻从乱改变成精准干活</h2>
+              <h2 class="s-title">只加一条折扣规则，为什么公共订单也改了？</h2>
             </div>
             <div class="s-line"></div>
           </header>
-        
-              <div class="s-stage motion-stage">
-                <video
-                  class="stage-video"
-                  data-video-slide="11"
-                  src="videos/anim05-agent-harness.mp4"
-                  poster="posters/anim05-agent-harness-poster.png"
-                  playsinline
-                  muted
-                  preload="auto"
-                ></video>
-              </div>
-            <div class="s-page-num">11 / 16</div></section>
+        <div class="s-stage">
+      <div class="diff-table-wrap">
+        <div class="dt-head">
+          <div>仓库文件路径（需求：新增满 100 减 10）</div>
+          <div class="muted">直接聊着改（无范围约束）</div>
+          <div>先 Plan + 规则 + 权限拦截</div>
+        </div>
+        <div class="dt-row"><div class="mono bold">src/billing/discount.py</div><div>新增折扣逻辑（正常目标）</div><div class="green bold">✓ 新增折扣逻辑（+36 行）</div></div>
+        <div class="dt-row"><div class="mono bold">src/billing/test_discount.py</div><div>随手改松了原有断言</div><div class="green bold">✓ 补全边界用例（+12 行，需核对断言）</div></div>
+        <div class="dt-row hi"><div class="mono bold">src/shared/order_dto.py</div><div class="red bold">✕ 越界：顺手改了公共字段名</div><div class="bold">已拦截，未改动（运行时拒写生效）</div></div>
+        <div class="dt-row"><div class="mono muted">src/shared/legacy_null.py</div><div class="red bold">✕ 越界：误删老数据空值兼容</div><div class="muted">未触碰</div></div>
+        <div class="dt-row"><div class="mono muted">src/auth/permission.py</div><div class="red bold">✕ 越界：顺手重构了权限校验</div><div class="muted">未触碰</div></div>
+        <div class="dt-row last"><div class="mono muted">config/runtime.yaml</div><div class="red bold">✕ 越界：改动了共享配置</div><div class="muted">未触碰</div></div>
+        <div class="dt-proof">
+          <span class="red bold">具体验收证据</span>
+          <strong>满 100 减 10：输入 99.99 元照原价，输入 100 元实付 90 元（评审同时确认原测试断言未被放宽）</strong>
+        </div>
+      </div>
+    </div><div class="s-page-num">11 / 16</div></section>
 <section class="slide" data-slide="12" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
@@ -659,7 +608,7 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">把前面四条规矩串起来，就是大家明天可以直接照用的四步工作流程</h2>
+              <h2 class="s-title">四步标准流程：每一步都清楚该交给下一环节什么东西</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -671,30 +620,29 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             <div class="sp-col">
               <div class="sp-role red">人主导</div>
               <div class="sp-dot red-bg">01</div>
-              <div class="sp-h">人定范围和接口</div>
-              <div class="sp-p">写死数据结构与红线，<br>用 Agent Plan 确认改动范围。</div>
+              <div class="sp-h">范围说明</div>
+              <div class="sp-p">定好接口结构与禁区，<br>用 Plan 确认改哪几个文件。</div>
             </div>
             <div class="sp-col">
               <div class="sp-role red">人主导</div>
               <div class="sp-dot red-bg">02</div>
-              <div class="sp-h">人写好验收测试</div>
-              <div class="sp-p">先把容易出错的边界用例<br>和检查命令立起来。</div>
+              <div class="sp-h">失败用例</div>
+              <div class="sp-p">先把覆盖核心边界的<br>验收测试立起来。</div>
             </div>
             <div class="sp-col">
               <div class="sp-role muted">Agent 执行</div>
               <div class="sp-dot ink-bg">03</div>
-              <div class="sp-h">限定范围内施工</div>
-              <div class="sp-p">交给 Agent / opencode / dsh<br>在允许目录写代码并自测全绿。</div>
+              <div class="sp-h">已测改动</div>
+              <div class="sp-p">在允许目录里写实现，<br>自己跑通单测和类型检查。</div>
             </div>
             <div class="sp-col">
               <div class="sp-role red">人把关</div>
               <div class="sp-dot red-bg">04</div>
-              <div class="sp-h">预审后签字提交</div>
-              <div class="sp-p">先用 Agent Review 预审一遍，<br>自己读懂每一行再提交 PR。</div>
+              <div class="sp-h">带证据的 PR</div>
+              <div class="sp-p">先用 Review 模式预审，<br>读懂改动并贴出复测结果。</div>
             </div>
           </div>
         </div>
-        <div class="spine-foot">决定 AI 能不能帮上大忙的，往往不是模型本身有多强，而是我们给它搭的规矩稳不稳。</div>
       </div>
     </div><div class="s-page-num">12 / 16</div></section>
 <section class="slide" data-slide="13" data-kind="static">
@@ -705,37 +653,25 @@ body.notes-open #notes-drawer { transform: translateX(0); }
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">AI 写的代码看着很顺眼，但如果自己不跟着想一遍，半夜线上出事时你根本查不出来</h2>
+              <h2 class="s-title">凌晨 02:00 线上报警：看懂 AI 写的代码，不代表你能修好它</h2>
             </div>
             <div class="s-line"></div>
           </header>
         <div class="s-stage">
       <div class="two-col-minimal">
         <div class="tc-left">
-          <div class="kicker muted">白天提交时</div>
-          <div class="big-stat">扫一眼觉得每行都看懂了</div>
-          <div class="sub-p">命名工整、注释齐全，大脑误以为自己已经掌握，顺手就点了合并。</div>
-          <div class="v-arr">↓</div>
-          <div class="kicker red">半年后凌晨 2 点</div>
-          <div class="big-stat red">线上报警完全查不动</div>
-          <div class="sub-p strong">报错日志打满屏幕，盯着自己名字提交的代码，却连入口在哪都一片空白。</div>
+          <div class="kicker muted">白天扫一眼觉得“每行都看懂了”，直到——</div>
+          <div class="clock-2am mono red">凌晨 02:00</div>
+          <div class="clock-q">现在报警，你先查哪条日志？</div>
+          <div class="sub-p">代码写得很工整，但如果自己没跟着想过一遍，<br>半夜出错时连入口都找不到。</div>
         </div>
         <div class="v-rule"></div>
         <div class="tc-right">
-          <div class="right-head">提交核心代码前，强迫自己回答三个问题</div>
+          <div class="right-head">提交核心代码前，先问自己三个问题</div>
           <div class="q-list">
-            <div class="q-row">
-              <span class="q-check"></span>
-              <div><div class="q-title red">01  出错路径</div><div class="q-desc">关掉 AI 对话窗口后，我能三十秒讲清这段代码出错时会怎么走吗？</div></div>
-            </div>
-            <div class="q-row">
-              <span class="q-check"></span>
-              <div><div class="q-title">02  压力极限</div><div class="q-desc">如果线上流量翻倍或上游超时，这里会不会把连接池和内存打爆？</div></div>
-            </div>
-            <div class="q-row last">
-              <span class="q-check"></span>
-              <div><div class="q-title">03  脱离工具</div><div class="q-desc">如果今天断网两小时没有 AI，我能凭印象画出核心主流程吗？</div></div>
-            </div>
+            <div class="q-row"><span class="q-check"></span><div><div class="q-title red">01  出错路径</div><div class="q-desc">关掉 AI 对话后，我能三十秒讲清出错时怎么走吗？</div></div></div>
+            <div class="q-row"><span class="q-check"></span><div><div class="q-title">02  压力极限</div><div class="q-desc">访问量翻倍或上游超时时，这里会不会打爆资源？</div></div></div>
+            <div class="q-row last"><span class="q-check"></span><div><div class="q-title">03  脱离工具</div><div class="q-desc">如果今天断网两小时没有 AI，我能画出主流程吗？</div></div></div>
           </div>
         </div>
       </div>
@@ -743,12 +679,12 @@ body.notes-open #notes-drawer { transform: translateX(0); }
 <section class="slide" data-slide="14" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">个人精力最优分配</span>
+              <span class="s-eyebrow">精力分配与排障动作</span>
               
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">把背命令和写样板交给 AI，我们把省下来的精力用来搞懂核心逻辑、顺手补齐上下游常识</h2>
+              <h2 class="s-title">把语法和样板交给 AI，自己守住核心逻辑并练出三条排查动作</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -756,55 +692,40 @@ body.notes-open #notes-drawer { transform: translateX(0); }
       <div class="two-col-minimal">
         <div class="tc-left">
           <div class="tier-dim">
-            <div class="tier-h muted">放心交给 AI 记（不占脑力）</div>
-            <div class="tier-p muted">• 冷门工具参数和繁琐的配置文件模板<br>• 绕口的正则表达式和各种格式转换代码</div>
+            <div class="tier-h muted">放心交给 AI 记</div>
+            <div class="tier-p muted">• 冷门命令参数、繁琐的配置文件模板<br>• 复杂正则表达式与常规格式转换</div>
           </div>
           <div class="h-rule"></div>
           <div class="tier-core">
-            <div class="tier-h">必须焊进自己脑子（绝不外包）</div>
-            <div class="tier-p strong">• 核心数据结构、状态机和模块边界<br>• 并发锁、事务一致性和权限安全底线<br>• AI 最爱犯错的坑（时区、精度、空值）</div>
+            <div class="tier-h">必须留在自己脑子里</div>
+            <div class="tier-p strong">• 核心数据结构、状态机和模块边界<br>• 并发安全、幂等与容错底线<br>• AI 常漏掉的空值、时区和精度边界</div>
           </div>
         </div>
         <div class="v-rule"></div>
         <div class="tc-right">
-          <div class="right-head">把 AI 当私教，顺手把相邻常识补到 75 分</div>
-          <div class="bars-wrap">
-            <div class="ref-75"></div>
-            <div class="bar-item">
-              <div class="bar-top"><strong>本职核心深度（主攻方向）</strong><span class="mono bold">92 分</span></div>
-              <div class="bar-track"><div class="bar-fill ink-bg" style="width:92%;"></div></div>
-            </div>
-            <div class="bar-item">
-              <div class="bar-top"><span>相邻技能：前端 / 接口调试</span><span class="mono bold red">75 分</span></div>
-              <div class="bar-track"><div class="bar-fill red-bg" style="width:75%;"></div></div>
-            </div>
-            <div class="bar-item">
-              <div class="bar-top"><span>相邻技能：SQL 执行计划排查</span><span class="mono bold red">75 分</span></div>
-              <div class="bar-track"><div class="bar-fill red-bg" style="width:75%;"></div></div>
-            </div>
-            <div class="bar-item">
-              <div class="bar-top"><span>相邻技能：容器、网络与日志定位</span><span class="mono bold red">75 分</span></div>
-              <div class="bar-track"><div class="bar-fill red-bg" style="width:75%;"></div></div>
-            </div>
+          <div class="right-head">把“上下游常识”落成三条看得见的动作</div>
+          <div class="act3-list">
+            <div class="act3-row"><span class="act3-num mono red">01</span><div><div class="act3-h">能找到失败的那条请求</div><div class="act3-p">看懂服务启动配置和入口日志，确认问题到底出没出在自己代码里。</div></div></div>
+            <div class="act3-row"><span class="act3-num mono red">02</span><div><div class="act3-h">能指出最后一次成功连接停在哪</div><div class="act3-p">会看环境变量、代理与网络耗时，分清卡在业务、代理还是网关。</div></div></div>
+            <div class="act3-row last"><span class="act3-num mono red">03</span><div><div class="act3-h">能带着证据找对同事</div><div class="act3-p">不再丢一句“接口超时了帮看看”，而是带着定位记录一起快速收口。</div></div></div>
           </div>
-          <div class="bars-note">补到 75 分不是为了抢同事的活，而是为了看懂报错，少开扯皮会。</div>
         </div>
       </div>
     </div><div class="s-page-num">14 / 16</div></section>
 <section class="slide" data-slide="15" data-kind="motion">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">实战案例 C · 故障排查耗时对比</span>
+              <span class="s-eyebrow">实战案例 C · 路由分岔动态演算</span>
               
               <div class="motion-hud">
-                <span class="motion-status" data-status="15">▶ 动态图解</span>
+                <span class="motion-status" data-status="15">▶ 动态演算</span>
                 <button class="hud-replay" onclick="replayCurrent()" title="重播动效 (R)">↺ 重播</button>
               </div>
             
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">只要懂一点上下游常识再配合 Agent 查日志，很多扯皮两小时的问题十二分钟就能自己定位</h2>
+              <h2 class="s-title">服务启动正常，请求在哪一步走错了？</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -813,8 +734,8 @@ body.notes-open #notes-drawer { transform: translateX(0); }
                 <video
                   class="stage-video"
                   data-video-slide="15"
-                  src="videos/anim06-debug-12m.mp4"
-                  poster="posters/anim06-debug-12m-poster.png"
+                  src="videos/anim15-proxy-fork.mp4"
+                  poster="posters/anim15-proxy-fork-poster.png"
                   playsinline
                   muted
                   preload="auto"
@@ -824,12 +745,12 @@ body.notes-open #notes-drawer { transform: translateX(0); }
 <section class="slide" data-slide="16" data-kind="static">
           <header class="s-head">
             <div class="s-top-row">
-              <span class="s-eyebrow">行动清单 · 民主生活会收尾</span>
+              <span class="s-eyebrow">行动清单与现场交流</span>
               
             </div>
             <div class="s-title-row">
               <span class="s-bar"></span>
-              <h2 class="s-title">明天打开 Agent、opencode 和 dsh-web，我们可以先从这三条小习惯做起</h2>
+              <h2 class="s-title">明天打开 Agent、opencode 和 dsh-web，我们可以先从这三件小事做起</h2>
             </div>
             <div class="s-line"></div>
           </header>
@@ -838,37 +759,35 @@ body.notes-open #notes-drawer { transform: translateX(0); }
         <div class="closing-3">
           <div class="cl-col">
             <div class="cl-num red">01</div>
-            <div class="cl-h">自己没看懂的代码<br>绝不提交</div>
+            <div class="cl-h">提 PR 前先跑边界用例</div>
             <div class="cl-bar red-bg"></div>
-            <div class="cl-p">提交前先自己核对边界和异常分支。你点下提交的不只是改动，更是你在组里的信用。</div>
+            <div class="cl-p">把自测结果和边界验证直接贴在评审里，不把排错甩给队友。</div>
           </div>
           <div class="cl-col">
             <div class="cl-num muted-num">02</div>
-            <div class="cl-h">先定计划和规矩，<br>再让 Agent 动手</div>
+            <div class="cl-h">动手前先定范围和验收</div>
             <div class="cl-bar gray-bg"></div>
-            <div class="cl-p">动手前多花两分钟：先开 Plan 划清范围、锁好目录权限、写好单测，把返工消灭在前面。</div>
+            <div class="cl-p">用 Plan 确认改哪几个文件、锁好目录权限、写清具体验收例子再施工。</div>
           </div>
           <div class="cl-col">
             <div class="cl-num muted-num">03</div>
-            <div class="cl-h">把 AI 当私教，<br>把核心逻辑装进脑子</div>
+            <div class="cl-h">排障先找实际路径证据</div>
             <div class="cl-bar gray-bg"></div>
-            <div class="cl-p">少背冷门语法，多琢磨设计和安全边界，顺手把相邻领域的排障常识补到 75 分。</div>
+            <div class="cl-p">别让 AI 替自己思考，把核心逻辑装进脑子，遇事顺着证据查清出口。</div>
           </div>
         </div>
-        <div class="closing-line">
-          模型每隔几个月就会换代，但敢为每一行代码签字负责的工程师永远最值钱。谢谢大家，欢迎交流吐槽。
+        <div class="closing-ask">
+          <div class="ask-kicker red">接下来 3 分钟 · 现场交流</div>
+          <div class="ask-q">“最近一次评审里，哪条用例是同事替我们补的？”</div>
         </div>
       </div>
-    </div><div class="s-page-num">16 / 16</div></section>
-    </div>
-  </div>
-
+    </div><div class="s-page-num">16 / 16</div></section></div></div>
   <div id="dock">
     <button class="dock-btn" onclick="prevSlide()">← 上一页</button>
     <span class="dock-counter" id="dock-counter">01 / 16</span>
     <button class="dock-btn" onclick="nextSlide()">下一页 →</button>
     <span class="dock-sep"></span>
-    <button class="dock-btn" id="btn-replay" onclick="replayCurrent()" style="display:none;">↺ 重播动效</button>
+    <button class="dock-btn" id="btn-replay" onclick="replayCurrent()" style="display:none;">↺ 重播演算</button>
     <button class="dock-btn" onclick="toggleGrid()">⊞ 目录</button>
     <button class="dock-btn" onclick="toggleNotes()">✎ 逐字稿</button>
     <button class="dock-btn" onclick="toggleFullscreen()">⛶ 全屏</button>
@@ -876,97 +795,75 @@ body.notes-open #notes-drawer { transform: translateX(0); }
     <a class="dock-btn primary" href="../AI_Dev_Sharing_v2.pptx" download>⬇ 下载 PPTX</a>
     <a class="dock-btn" href="../SPEAKER_SCRIPT_v2.md" download>⬇ 逐字稿</a>
   </div>
-
   <aside id="notes-drawer">
-    <div class="notes-head">
-      <h3 id="notes-title">第 01 页 · 演讲逐字稿</h3>
-      <button class="dock-btn" onclick="toggleNotes()">关闭</button>
-    </div>
+    <div class="notes-head"><h3 id="notes-title">第 01 页</h3><button class="dock-btn" onclick="toggleNotes()">关闭</button></div>
     <div class="notes-content" id="notes-body"></div>
   </aside>
-
   <div id="grid-modal">
-    <div class="grid-head">
-      <h2>全部 16 页目录导航（点击跳转）</h2>
-      <button class="dock-btn" onclick="toggleGrid()">关闭 (Esc)</button>
-    </div>
+    <div class="grid-head"><h2>全部 16 页目录导航（点击跳转）</h2><button class="dock-btn" onclick="toggleGrid()">关闭 (Esc)</button></div>
     <div class="grid-cards" id="grid-cards"></div>
   </div>
 </div>
-
 <script>
-const SLIDES = [{"num": 1, "chapter": "研发全员复盘 / 民主生活会分享", "title": "从写代码的人，进化为工程总包商", "kind": "cover"}, {"num": 2, "chapter": "开场共鸣 · 真实体感", "title": "AI 十秒就能写出几百行代码，但大家审代码和改错反而更累了", "kind": "motion", "video": "anim01-pr-jam"}, {"num": 3, "chapter": "业界真实对照 · 全球工程师共同处境", "title": "不只是我们觉得累，全世界几千名工程师用 AI 时都遇到了同样的问题", "kind": "static"}, {"num": 4, "chapter": "团队协作复盘 · 民主生活会实话", "title": "自己没看懂就把 AI 写的代码提上去，其实是在把排错的活推给同事", "kind": "motion", "video": "anim02-trust-drop"}, {"num": 5, "chapter": "角色心态转变", "title": "AI 只是干活很快的施工队，我们工程师才是画图纸、定标准、签字验收的总包商", "kind": "static"}, {"num": 6, "chapter": "看清人机分工边界", "title": "需求拆解和上线收尾最容易出事，我们必须守住一头一尾，把中间写代码交给 AI", "kind": "static"}, {"num": 7, "chapter": "实战案例 A · 理想原型 vs 真实上线", "title": "AI 五分钟写出的代码在本地全绿，放到真实环境里却藏着三个常见隐患", "kind": "motion", "video": "anim03-spherical-chicken"}, {"num": 8, "chapter": "人不可替代的核心价值", "title": "AI 只能读懂屏幕上的代码文字，只有工程师能把真实环境里的限制告诉它", "kind": "static"}, {"num": 9, "chapter": "失控原因复盘 · 为什么越改越乱", "title": "什么规矩都不定就让 AI 自由发挥，它聊久了会忘事，经常修好一处又改坏另一处", "kind": "motion", "video": "anim04-whac-a-mole"}, {"num": 10, "chapter": "管住 Agent 的四条实用规矩", "title": "每次打开 Agent 或 opencode 之前，我们先花两分钟立好这四条规矩", "kind": "static"}, {"num": 11, "chapter": "实战案例 B · 目录改动范围对比", "title": "给 Agent 先开计划模式、锁死修改目录再写测试，AI 立刻从乱改变成精准干活", "kind": "motion", "video": "anim05-agent-harness"}, {"num": 12, "chapter": "四步标准工作流程", "title": "把前面四条规矩串起来，就是大家明天可以直接照用的四步工作流程", "kind": "static"}, {"num": 13, "chapter": "个人成长警钟", "title": "AI 写的代码看着很顺眼，但如果自己不跟着想一遍，半夜线上出事时你根本查不出来", "kind": "static"}, {"num": 14, "chapter": "个人精力最优分配", "title": "把背命令和写样板交给 AI，我们把省下来的精力用来搞懂核心逻辑、顺手补齐上下游常识", "kind": "static"}, {"num": 15, "chapter": "实战案例 C · 故障排查耗时对比", "title": "只要懂一点上下游常识再配合 Agent 查日志，很多扯皮两小时的问题十二分钟就能自己定位", "kind": "motion", "video": "anim06-debug-12m"}, {"num": 16, "chapter": "行动清单 · 民主生活会收尾", "title": "明天打开 Agent、opencode 和 dsh-web，我们可以先从这三条小习惯做起", "kind": "static"}];
-const NOTES = {"1": "大家好！今天是咱们研发全员的民主生活会，我不讲宏大口号，也不给大家画大饼，就站在咱们每天写代码、提 PR、改 Bug 的普通开发视角，花十五到二十分钟，和大家一起坦诚照照镜子、做一次真复盘。\n\n现在大家电脑上基本都在用 Agent、opencode 或者 dsh-web，平时写代码确实快了不少。但今天我想聊一个大家其实都有体感的问题：当敲代码越来越便宜之后，我们一线研发到底该怎么把代码写稳、把团队协作变顺？咱们直接看下一页。", "2": "> **【动效 ① 卡点 · 9 秒】**：翻页后停两秒，让大家一眼看清上面极短的 `10 秒` 黑条和下面拉穿整页的 `120 分钟` 红条。\n\n大家看屏幕上这两根条的长度对比，不用多解释，一眼就能感受到现在的反差。\n\n上面那根很短的黑线，是 AI 生成 800 行代码的时间——十秒钟，本地模拟数据一跑还全绿，自己觉得干完了，啪一下提单。\n\n下面这根拉穿屏幕的红条，是旁边同事帮你审代码和改错的时间——两个小时。查到 35 分钟发现老订单空值没判，查到 78 分钟发现旧接口字段被顺手改名，查到 120 分钟看到上百行重复分支实在不敢批，最后只能打回重改。\n\n道理很简单：现在写代码已经不值钱了，把代码改对、审明白、上线不出事，才是真本事。", "3": "很多同学心里会犯嘀咕：是不是咱们自己还没用顺手？真不是。过去两年，外面大厂和全球几千名工程师都踩了跟我们一模一样的坑。\n\n- 左上角 **Google DORA** 调研了全球 4,867 名工程师：九成都在用 AI，但三成人对 AI 写的代码不放心。如果团队评审和测试习惯没跟上，AI 写得越快，后面返工就越多。\n- 右上角 **微软 VS Code 团队**：早就不数 AI 帮人写了多少行，只看代码合入主干一个月后还留着多少没被删改，留得住才算真成果。\n- 左下角 **字节飞书 CLI**：别只把 AI 当聊天框来回复制粘贴，而是把固定工具做成命令交给 Agent 跑，关键一步由人来点确认。\n- 右下角 **Meta 的真实教训**：内部一度把 AI 用量排行榜和评价挂钩，结果大家为了刷数乱提问，最后高层赶紧叫停，老老实实回归看代码质量本身。\n\n所以大家完全不用焦虑，这是全行业从手写代码转向人机协作必经的磨合期。", "4": "> **【动效 ② 卡点 · 8 秒】**：跟着折线一步步从 `100%` 掉到 `70%`、`35%`、`10%` 讲述三次提交的真实心理变化。\n\n今天是民主生活会，咱们说句掏心窝子的大实话。最近审代码变累，很大一部分原因是出现了一个很伤团队信任的习惯：自己没把逻辑看懂、边界也没验完，就把 AI 写的代码直接提上去了。\n\n看这条折线：平时正常提交，队友很放心；第 1 次你省了半小时直接提，同事查出两处漏判耐心帮你改了，信任度掉到 70%；第 2 次又来一回，合入后测试环境报错，值班同事返工，信任度掉到 35%；等到第 3 次，大家一看到你的提交，心里默认里面藏着坑，要么拖着不敢批，要么拿放大镜逐行严查。\n\n工作量是守恒的。你自己省下的半小时不会凭空消失，只会变成同事审代码和半夜救火的两小时。", "5": "所以咱们最需要切换的，是心态上的定位：别再把自己当成按行数算工时的“砌砖工”，而要把自己当成对结果负责的“工程总包商”。\n\n盖楼的时候墙倒了，总包商敢跟业主说“砖是外面施工队砌的，不管我事”吗？肯定不敢。\n\nAgent、opencode、dsh-web 只是咱们手下干活飞快、但偶尔会看错图纸的施工队。咱们自己必须守住三件事：自己把图纸和边界画清楚，自己把验收测试立好，最后自己读懂每一行改动再签字合并。团队只认你交上去的代码稳不稳，从来不按敲了多少行代码算功劳。", "6": "既然要当好总包商，就得看清分工。看屏幕上这条三段式轨道，两头粗、中间细：\n\n- **中间写代码这一段**：输入输出定死了、规则清楚的纯函数、增删改查和重复样板，AI 几分钟就能写完，没必要和它拼手速。\n- **真正容易把线上干挂的，是一头一尾**：前面第一公里，把含糊甚至互相打架的产品需求拆成清楚的字段、状态和异常规则，必须由人来定；后面最后一公里，兼容老数据空值、守住并发和安全底线、留好出事能一键回退的开关，也必须由人死守。", "7": "> **【动效 ③ 卡点 · 10 秒】**：先指着左上的小线框“真空球形鸡”和中间简单的 3 步流程 `读数据 → 改库存 → 写结果`，再跟着 3 处依次爆红和补齐保护转绿的过程口播。\n\n举一个咱们每个业务开发一秒就懂的实际例子：写一个最常见的「下单扣库存」接口。\n\n物理学家有个笑话叫“真空球形鸡”。如果你让 AI 写这个接口，五分钟就能写出非常清爽的三步：`1. 读数据 → 2. 改库存减 1 → 3. 写结果保存`。本地自己点一下测试，一秒全绿。\n\n但一旦放进真实线上环境，马上接连撞上三个谁都踩过的现实问题：\n1. 第一步读数据时，三年前的老数据某个字段是 `null`，接口直接空指针崩溃；\n2. 第二步改库存时，用户连点两次或者并发请求同时进来，库存直接被扣成 `-1`；\n3. 第三步写结果时，中途下游接口超时了，库存已经扣掉，订单却没生成，也没法回滚。\n\n所以 AI 五分钟写出的是理想环境里的“真空球形鸡”，后面工程师补上的这三道保护——**空值兼容、防重并发锁、事务失败回滚**——才是决定线上稳不稳的分水岭。", "8": "看完上面那个下单扣库存的例子，人的不可替代性就一清二楚了。\n\nAI 只能看见屏幕里的代码文字，它看不见三年前数据库里的脏数据，感受不到用户连点两下的并发场景，更不知道业务里哪条老逻辑动不得。只有我们一线工程师能感知真实世界的麻烦，把这些限制翻译成清楚的规则和测试用例交给 AI。\n\n动手前记住三件事：先找出需求里打架的地方，把历史老坑明明白白写进要求里，再提前留好出事能回退的开关。", "9": "> **【动效 ④ 卡点 · 9 秒】**：先指顶部逐渐变淡的第 1 轮红线和记忆度百分比，再带大家看中间 4 个相连模块依次爆红的“按下葫芦浮起瓢”。\n\n接下来聊聊最实用的问题：为什么很多时候用 AI 改代码越改越乱？\n\n看屏幕上方的进度条：第 1 轮你交代得好好的“只加优惠券，千万别改公共接口和老数据兼容”。但对话拉扯到第 5 轮、第 7 轮，AI 对最早这句话的记忆越来越淡。\n\n于是中间这四个相连的模块就开始“按下葫芦浮起瓢”：刚把优惠计算修绿，它顺手把公共订单字段改了名；你让它改回来，它又把老数据空值兼容当成废代码删掉了；越补越乱，最后实在收不住，只能 `git reset --hard` 全部重来。\n\n模型越聪明，前期设计越不能省——干活前必须先给它划清地盘、定好规矩。", "10": "立规矩其实一点都不复杂，每次打开桌面 Agent 或 opencode 之前，花两分钟做好这四件小事就行：\n\n1. **每次只改一小块**：用 Agent 的 Plan 模式把大需求拆成小任务，一次只盯一个目录；就算工具响应偏慢，拆小切准一次做对，也比反复返工快得多。\n2. **人先把接口定死**：核心字段和返回结构由人先写死，只让 AI 在框里填具体逻辑，不让它随便猜名字。\n3. **把红线写进配置里**：不能改的目录和危险命令写死在项目规则 `AGENTS.md` 和 `opencode.json` 权限里，不靠口头叮嘱。\n4. **用测试当自动裁判**：先写好边界单测，让它改完自己跑，跑全绿了再交给人看。", "11": "> **【动效 ⑤ 卡点 · 11 秒】**：直接做左右文件树对比——先看左边 6 个文件一路全红，再看右边虚线框圈住 `src/billing/` 两个文件、越界触碰 `shared/order_dto.py` 被红线拦回，最后只有框内 2 个文件变绿。\n\n我们直接看同一棵代码目录树，立规矩前后的反差一眼就能看穿。\n\n需求很简单，只想给 `discount.py` 加一条折扣规则。看左边，不立规矩直接聊：AI 的修改四处扩散，一共跨改了 6 个文件，顺手把公共的 `order_dto.py` 改了名、把老数据兼容删了、连共享配置都动了，改了四百多行，同事看都不敢看直接打回。\n\n再看右边：先开 Agent 的 **Plan 模式** 确认只改 `src/billing/` 下 2 个文件，再用 `opencode.json` 把允许目录写死。你看它中途试图碰 `src/shared/order_dto.py`，直接被权限规则拦了回来；在框内写完自动跑通人提前写好的 3 条边界单测，最后改动收敛在 `+48 / -12` 行，同事三分钟审完通过。", "12": "把这四件事串成一条线，就是明天可以直接照用的四步流程：\n\n- **第 1 步，人定范围和接口**：先写清字段和规则，用 Agent Plan 模式把要动的文件范围对齐。\n- **第 2 步，人写好验收测试**：把容易出错的边界用例先立起来。\n- **第 3 步，Agent 在限定范围内施工**：交给 Agent、`opencode` 或 `dsh` 在允许目录里写实现、循环跑测试直到全绿。\n- **第 4 步，预审后自己签字提交**：提交前可以先开 Agent Review 模式按组里规范过一遍，最后自己读懂每一行改动再提交。\n\n决定 AI 能不能帮上大忙的，往往不是模型本身有多强，而是我们给它搭的规矩稳不稳。", "13": "最后三分钟聊聊咱们研发个人成长：长期用 AI，怎么避免自己不知不觉被养废？\n\nAI 吐出的代码经常命名很工整、注释很齐全，白天扫一眼觉得“每行我都看懂了”，顺手就合进去了。但看懂不代表出事时你能修好——可能半年后某个凌晨两点线上报警，报错日志打满屏幕，你盯着自己名字提交的代码，却连请求从哪进来都大脑一片空白。\n\n所以提交核心逻辑前，强迫自己过右边这三个问题：关掉对话窗口，三十秒能讲清出错分支吗？访问量翻倍这里撑不撑得住？今天断网两小时没有 AI，我能画出主流程吗？记住一句实在话：让 AI 帮我们打字，千万别让 AI 替我们思考。", "14": "人的脑力有限，最划算的精力分配是两手抓：\n\n- **左边做减法**：冷门参数、复杂正则、繁琐的配置模板放心交给 AI 记；把省出来的精力焊死在三件核心本事上——数据结构和边界、并发与安全底线、以及 AI 最爱踩的空值与精度坑。\n- **右边补 75 分相邻常识**：把 AI 当成随时能追问原理的私教。做后端的顺手把前端调试、SQL 排查、容器网络日志补到 75 分；做前端的反过来补齐接口和网关常识。补到 75 分不是为了抢同事的活，而是为了看懂报错，少开扯皮会。", "15": "> **【动效 ⑥ 卡点 · 10 秒】**：看上方 4 节点请求链路和下方 `120 分钟 vs 12 分钟` 精确 10:1 的时间对比条。\n\n咱们看一个开发联调最常见的小故障：`dsh-web` 服务启起来了，业务代码根本没改，但请求上游接口一直超时。\n\n看中间这条拉满屏幕的 `120 分钟` 红条：如果只守着自己那一小段，后端查完说找运维，运维看完端口说找网络，网络在开会让发截图，八成时间全耗在干等上。\n\n再看下面这条只有十分之一长的 `12 分钟` 绿条，沿着顶部四节链路自己顺藤摸瓜：第 2 分钟用 `dsh --dump-config` 确认第 1 节配置正常；第 6 分钟查环境变量和建连耗时，第 2 节直接亮红，原来是宿主机残留的大写 `HTTP_PROXY` 劫持了请求；第 10 分钟交给 Agent 和 `opencode` 对比启动脚本，补清大小写变量、顺手加一条回归测试，12 分钟直接闭环。耗时直接缩短十倍。", "16": "最后用一分钟把今天的复盘收成三条明天就能照做的小习惯：\n\n1. **自己没看懂的代码绝不提交**：提交前自己核对边界，把排错留在自己手里，守住队友的信任。\n2. **先定计划和规矩，再让 Agent 动手**：花两分钟开 Plan 划清范围、锁好目录权限、写好单测，把返工消灭在动手前。\n3. **把 AI 当私教，把核心逻辑装进脑子**：少背冷门语法，多琢磨设计和安全边界，顺手把相邻领域的排障常识补到 75 分。\n\n模型每隔几个月就会换代，工具也会越来越顺手，但敢为每一行代码签字负责的工程师永远最值钱。谢谢大家，欢迎一起交流吐槽！"};
+const SLIDES = [{"num": 1, "chapter": "研发全员复盘 / 民主生活会", "title": "从写代码的人，进化为工程总包商", "kind": "cover"}, {"num": 2, "chapter": "开场共鸣 · 真实体感", "title": "AI 十秒就能写出几百行代码，但大家审代码和改错反而更累了", "kind": "static"}, {"num": 3, "chapter": "公开调研对照 · DORA 2025", "title": "不只是我们觉得累，行业公开调研也看到了同样的信任缺口", "kind": "static"}, {"num": 4, "chapter": "团队协作复盘 · 示例 PR 对话", "title": "自己没看懂就把代码提上去，其实是在把验证的活推给同事", "kind": "static"}, {"num": 5, "chapter": "角色心态转变", "title": "AI 是干活很快的施工队，我们自己才是定边界、写验收、签字合并的总包商", "kind": "static"}, {"num": 6, "chapter": "看清人机分工边界", "title": "把中间写代码交给 Agent，工程师必须守住“人定规则”和“人验结果”这两头", "kind": "static"}, {"num": 7, "chapter": "实战案例 A · 并发争抢动态演算", "title": "最后一件库存，怎么生成了两张订单？", "kind": "motion", "video": "anim07-last-item"}, {"num": 8, "chapter": "补齐其余两类真实边界", "title": "除了并发抢库存，老数据缺字段和下游超时也必须提前写进验收条件", "kind": "static"}, {"num": 9, "chapter": "失控原因复盘", "title": "不先划清改动范围，AI 改着改着就会动到不该改的公共代码", "kind": "static"}, {"num": 10, "chapter": "启动任务前照抄这四个字段", "title": "启动 Agent 或 opencode 任务前，先把这四个字段写清楚", "kind": "static"}, {"num": 11, "chapter": "实战案例 B · 范围与权限对照", "title": "只加一条折扣规则，为什么公共订单也改了？", "kind": "static"}, {"num": 12, "chapter": "四步标准工作流程", "title": "四步标准流程：每一步都清楚该交给下一环节什么东西", "kind": "static"}, {"num": 13, "chapter": "个人成长警钟", "title": "凌晨 02:00 线上报警：看懂 AI 写的代码，不代表你能修好它", "kind": "static"}, {"num": 14, "chapter": "精力分配与排障动作", "title": "把语法和样板交给 AI，自己守住核心逻辑并练出三条排查动作", "kind": "static"}, {"num": 15, "chapter": "实战案例 C · 路由分岔动态演算", "title": "服务启动正常，请求在哪一步走错了？", "kind": "motion", "video": "anim15-proxy-fork"}, {"num": 16, "chapter": "行动清单与现场交流", "title": "明天打开 Agent、opencode 和 dsh-web，我们可以先从这三件小事做起", "kind": "static"}];
+const NOTES = {"1": "大家好！今天是咱们研发全员的民主生活会，我不讲大道理，就从每天写代码、提 PR、改 Bug 的普通开发视角，花十七分钟和大家坦诚复盘一件事。\n\n现在大家手里基本都在用 Agent、opencode 或者 dsh-web，写代码确实快了不少。今天我想先留一个贯穿全场的问题给每个人：**下一次提 PR 之前，我该先验什么？** 咱们直接看下一页。", "2": "看屏幕上这两个数字，大家肯定都有体感。\n\n左边是 AI 生成初稿的时间：**10 秒**，几百行看着很工整的代码直接出来，本地跑一跑就提单了。右边是同事验证和返工的时间：**2 小时**，查边界、对旧接口、补漏判，越看越不敢点通过。\n\n其实很多评审里，最扎心的一句往往就这么普通：**“老订单缺这个字段时，跑过吗？”**\n\n写代码变便宜了，难的早就不是把代码写出来，而是把它改对、审明白、上线不出事。", "3": "有的同学会想，是不是咱们自己还没用顺手？其实整个行业都在经历同一件事。\n\n看 2025 年 DORA 公开调研报告，样本覆盖 **4,867 名技术从业者**：**90%** 的受访者在工作中使用了 AI，但同时有 **30%** 的人表示对 AI 生成的代码只有少量信任甚至完全不信任。\n\n这就说明一件事：光把代码生成速度拉快，信任和稳定性不会自动跟着变好。把验证工作做扎实，是眼下绕不过去的一步。", "4": "今天是全员复盘会，咱们不给谁贴标签，直接看屏幕上一组很常见的 PR 对话。\n\n以前常见的情况是：审阅人问“这笔老订单跑过吗？”，作者回复“AI 刚写完，本地跑通了，帮我看看吧”。这样一来，排查边界和踩坑的活全转移给了帮你看代码的同事。\n\n如果换一种对话——审阅人问同一句，作者直接贴出来：“**我补了缺字段的用例，复测结果贴在这里。**” 这短短一句话，就把验证的责任稳稳接回了自己手里，同事看你的 PR 也能放心很多。", "5": "所以咱们最需要切换的，是心态和日常动作——从“只管敲代码”变成对最终结果负责的“工程总包商”。\n\n盖楼墙倒了，总包商不能怪外部施工队。落到咱们每天的研发动作上，其实就三件事：\n1. **我定边界**：先拆清需求、划清允许改动的范围，不让 AI 漫无目的乱改；\n2. **我写验收**：先把容易出事的边界测试用例立起来；\n3. **我签字合并**：每一行合入主干的代码自己读懂、自己认账，出了问题自己能修。", "6": "看屏幕上这条两头粗、中间细的横条，责任分布一眼就很清楚。\n\n中间那段细灰条——输入输出清楚的常规函数、增删改查和重复样板——交给 Agent 或 opencode 几分钟就能实现，算力已经拉平了这一段的差距。\n\n真正决定线上稳不稳的，是两头的粗红块：前面**人定规则**，把含糊需求变成明确字段和状态；后面**人验结果**，把并发、老数据、权限和回滚预案验清楚。", "7": "> **【王牌动效 ① · 10 秒】**：翻页直接进入播放。前 1.5 秒提示大家“盯住中间这最后一件货”；第 4.5 秒出现「1 件货，出了 2 单」时顺势停顿半拍；第 7.5 秒定格在「A 成功 · B 售罄 · 库存 0」后向全场发问。\n\n咱们看一个所有开发一秒就懂的例子：仓库里只剩最后一件货。\n\n大家盯住画面中间这块黑色方块——**实物始终只有 1 件**。如果只让 AI 写一套「读库存 → 减 1 → 下单」的理想逻辑，订单 A 和订单 B 相差几毫秒同时到达，两笔订单各自从中间复制到了旧数字 `1`，结果两边都打印了“下单成功”。甚至账面库存最后看着还是正常的 `0`，但 **1 件货已经卖出了 2 单**。\n\n看第二次同机位重放：我们在扣减处加上一道「有库存才扣」的原子检查。订单 A 通过，当场把中间的 `1` 翻成 `0`；紧跟着到达的订单 B 撞上检查直接拦停，返回“售罄”。\n\n注意区分一下工程口径：这里演的是两笔不同订单抢最后一件，验收条件是“最多成功一笔”；如果是同一笔订单用户连点两次，那属于防重复提交，需要单独写一条幂等用例。大家心里可以想一句：**如果让你来写这条并发测试，你会断言什么？**", "8": "刚才第 07 页只拆透了并发这一件事。真实上线前，还有两类最常把初稿打穿的场景，我们得直接按“遇到什么 → 怎样才算通过”写清楚：\n\n1. **老订单缺字段**：历史数据里某个新字段为空时，不能直接空指针报错，要明确约定走默认值还是返回可处理的错误码。\n2. **下游接口超时**：本地先扣了库存、调远端服务超时，这时候尤其要注意——**本地回滚撤销不了远端可能已经完成的动作**，必须查清对方状态、按幂等重试或补偿对账来兜底。\n\n这些真实环境的约束，不会自动写在简单的需求里，必须由工程师提前翻译成验收例子。", "9": "说完验收，咱们看另一个高频痛点：为什么有时候让 AI 改个小功能，反而把别的模块改挂了？\n\n不用讲玄乎概念，看屏幕上最真实的反差：左边原需求很单纯，只是「给结算加一条优惠券规则」；但如果不先划清范围、多轮对话来回修错，右边就会冒出这种越界修改——AI 觉得旧的公共订单字段名不顺眼，顺手给改名了。\n\n表面上看你当前模块跑通了，但所有依赖这个公共字段的上游调用方会瞬间反序列化报错。这就是为什么动手前必须先定范围。", "10": "那开工前怎么立规矩？最省事的办法，是每次启动任务前照着这四个字段写清楚：\n\n1. **允许改哪里**：用 Agent 的 Plan 模式先对齐只改哪几个文件，再用 `opencode.json` 把目录权限锁死；\n2. **接口约定**：核心数据结构和返回值由人先定死；\n3. **禁止项**：不能动的公共代码和危险命令写进 `AGENTS.md` 规则文件；\n4. **验收例子**：写清具体输入和预期输出；平时重复性的查配置、跑比对动作，尽量封装成确定性 CLI 工具给 Agent 调用，关键改动由人点确认，别停在聊天框里来回复制粘贴。", "11": "咱们拿一张六行对照表，三秒钟就能看清立规矩前后的差别。\n\n需求很简单，只想加一条「满 100 减 10」的折扣规则。左边是直接聊着改：六个文件全动了，公共订单字段被顺手改名，老数据空值兼容被当成废代码删掉，连共享配置都被动了。\n\n看右边限定后：先开 Plan 明确意图、规则文件声明红线、`opencode.json` 在运行时把越界写入 `src/shared/order_dto.py` 直接拦截（未改动），最后只动了两个文件。\n\n验收也不用空喊“单测全绿”，直接看具体边界例子：**99.99 元照原价，100 元实付 90 元**。顺便提醒个细节：既然测试文件也在允许目录里，最终评审时一定要确认原有的断言没有被 AI 悄悄放宽。", "12": "把前面串起来，就是大家明天能直接照用的四步流程，重点看每一步交出去的硬产出：\n\n- **第 1 步（人主导）**：产出「范围说明」——接口定死、Plan 确认改哪几个文件；\n- **第 2 步（人主导）**：产出「失败用例」——先写出覆盖边界的验收测试；\n- **第 3 步（Agent 执行）**：产出「已测改动」——在允许目录里实现逻辑并自测跑通；\n- **第 4 步（人把关）**：产出「带证据的 PR」——先用 Agent Review 预审，自己读懂每一行并附上验证结果再提交。", "13": "最后三分钟聊聊咱们自己：长期用 AI 写代码，怎么防止排障能力悄悄退化？\n\n盯住左边这个时间点：**凌晨 02:00**。白天扫一眼 AI 吐出的丝滑代码，觉得命名工整、每行都看懂了，顺手就合进去了；可如果半年后半夜突然报警，报错打满屏幕，想一想：**现在报警，你先查哪条日志？**\n\n提交核心代码前，强迫自己过右边三关：关掉对话能三十秒讲清出错分支吗？流量翻倍扛得住吗？断网两小时能凭印象画出主流程吗？让 AI 帮我们打字，别让 AI 替我们思考。", "14": "精力有限，我们做好两件事就够了。\n\n左边，冷门参数、复杂正则和配置模板放心交给 AI；把脑力死磕在数据结构、并发安全底线和边界异常上。\n\n右边，别只把 Agent 当代写工具，顺手补齐相邻上下游的排障常识——落实成三条看得见的动作：\n1. **能找到失败的那条请求**（看懂入口日志和配置）；\n2. **能指出最后一次成功连接停在哪一跳**（分清卡在业务、代理还是网关）；\n3. **能带着确凿证据找到对的同事**（不再发一句“接口超时了帮看看”）。", "15": "> **【王牌动效 ② · 10 秒】**：翻页自动播放。让观众盯住黑点在分岔口突然往下拐进旧代理并超时，停顿半拍指出证据，再看拨正开关后直达 `200 OK` 定格。\n\n来看一个前后端都容易遇到的情景示例：`dsh-web` 服务正常启动了，应用自己的配置检查也没问题，但发往上游的请求一直超时。\n\n盯住画面里那个代表请求的黑点：它从业务服务出发，预期应该走中间的水平主路穿过网关直达上游；但走到分岔口时，**环境变量开关把它突然拨向了下方的旧代理，直接卡死超时**，上游根本没收到这次请求。\n\n顺着进程实际连向的出口一看，证据就在分岔口——启动脚本只清了小写的 `http_proxy`，漏清了宿主机残留的大写 `HTTP_PROXY`。交给 Agent 和 `opencode` 对比启动脚本、补清大小写变量并加一条回归测试，开关拨正，从同一起点重放，请求直达上游返回 **`200 OK`**。\n\n排障最关键的不是猜，而是先拿到进程实际走哪条路的证据。", "16": "最后用不到一分钟收个口，三条明天上班就能落地的习惯：\n\n1. **提 PR 前先过一遍边界用例**，把验证证据直接贴在评审里；\n2. **动手前先用 Plan 定范围、锁权限、写验收例子**，不让改动越界扩散；\n3. **排障先看实际路径证据，把核心逻辑留在自己脑子里**。\n\n今天的分享到这里，剩下三分钟交给全场的同事。我想抛一个真实的问题，我也可以先回答：**最近一次代码评审里，哪一条边界用例其实是同事替我们补上的？** 欢迎大家一起聊聊！"};
 let current = 1;
-
 function fitCanvas() {
   const vp = document.getElementById('stage-viewport');
   const canvas = document.getElementById('deck-canvas');
   const rect = vp.getBoundingClientRect();
   const cs = getComputedStyle(vp);
-  const availW = rect.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const availH = rect.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  canvas.style.transform = `scale(${Math.max(0.1, Math.min(availW / 1920, availH / 1080))})`;
+  const w = rect.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = rect.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  canvas.style.transform = `scale(${Math.max(0.1, Math.min(w / 1920, h / 1080))})`;
 }
-
 function setStatus(num, text, ended) {
   const el = document.querySelector(`[data-status="${num}"]`);
   if (!el) return;
   el.textContent = text;
   el.classList.toggle('ended', !!ended);
 }
-
 function goTo(n) {
   const target = Math.max(1, Math.min(SLIDES.length, n));
   document.querySelectorAll('video.stage-video').forEach(v => v.pause());
   current = target;
-  document.querySelectorAll('.slide').forEach(el => {
-    el.classList.toggle('active', Number(el.dataset.slide) === current);
-  });
+  document.querySelectorAll('.slide').forEach(el => el.classList.toggle('active', Number(el.dataset.slide) === current));
   document.getElementById('dock-counter').textContent = `${String(current).padStart(2, '0')} / ${SLIDES.length}`;
   const meta = SLIDES[current - 1];
   document.getElementById('notes-title').textContent = `第 ${String(current).padStart(2, '0')} 页 · ${meta.chapter}`;
   document.getElementById('notes-body').textContent = NOTES[String(current)] || '';
   document.getElementById('btn-replay').style.display = meta.kind === 'motion' ? 'inline-flex' : 'none';
   history.replaceState(null, '', `#${current}`);
-
   if (meta.kind === 'motion') {
     const v = document.querySelector(`video[data-video-slide="${current}"]`);
     if (v) {
       v.currentTime = 0;
-      setStatus(current, '▶ 动态图解播放中', false);
+      setStatus(current, '▶ 动态演算播放中', false);
       const p = v.play();
       if (p && p.catch) p.catch(() => setStatus(current, '▶ 点击或按 R 播放', false));
     }
   }
   renderGridHighlight();
 }
-
 function replayCurrent() {
   const v = document.querySelector(`video[data-video-slide="${current}"]`);
   if (!v) return;
   v.currentTime = 0;
-  setStatus(current, '▶ 动态图解播放中', false);
+  setStatus(current, '▶ 动态演算播放中', false);
   v.play().catch(() => {});
 }
-
 function togglePlayPause() {
   const v = document.querySelector(`video[data-video-slide="${current}"]`);
   if (!v) { nextSlide(); return; }
   if (v.ended) replayCurrent();
-  else if (v.paused) { v.play().catch(() => {}); setStatus(current, '▶ 动态图解播放中', false); }
+  else if (v.paused) { v.play().catch(() => {}); setStatus(current, '▶ 动态演算播放中', false); }
   else { v.pause(); setStatus(current, '❚❚ 已暂停', false); }
 }
-
 function nextSlide() { goTo(current + 1); }
 function prevSlide() { goTo(current - 1); }
 function toggleNotes() { document.body.classList.toggle('notes-open'); setTimeout(fitCanvas, 60); }
 function toggleGrid() { document.getElementById('grid-modal').classList.toggle('open'); }
-function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
-}
-
+function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 function buildGrid() {
   document.getElementById('grid-cards').innerHTML = SLIDES.map(s => `
     <button class="g-card" data-g="${s.num}" onclick="toggleGrid(); goTo(${s.num});">
@@ -975,20 +872,16 @@ function buildGrid() {
     </button>
   `).join('');
 }
-function renderGridHighlight() {
-  document.querySelectorAll('.g-card').forEach(el => el.classList.toggle('current', Number(el.dataset.g) === current));
-}
-
+function renderGridHighlight() { document.querySelectorAll('.g-card').forEach(el => el.classList.toggle('current', Number(el.dataset.g) === current)); }
 document.querySelectorAll('video.stage-video').forEach(v => {
   const num = Number(v.dataset.videoSlide);
   v.addEventListener('ended', () => setStatus(num, '✓ 已定格 · 按 R 重播', true));
   v.addEventListener('click', () => {
     if (v.ended) replayCurrent();
-    else if (v.paused) { v.play().catch(() => {}); setStatus(num, '▶ 动态图解播放中', false); }
+    else if (v.paused) { v.play().catch(() => {}); setStatus(num, '▶ 动态演算播放中', false); }
     else { v.pause(); setStatus(num, '❚❚ 已暂停', false); }
   });
 });
-
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
@@ -999,14 +892,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
   else if (e.key === 'Escape') document.getElementById('grid-modal').classList.remove('open');
 });
-document.addEventListener('fullscreenchange', () => {
-  document.body.classList.toggle('is-fs', !!document.fullscreenElement);
-  setTimeout(fitCanvas, 60);
-});
+document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('is-fs', !!document.fullscreenElement); setTimeout(fitCanvas, 60); });
 window.addEventListener('resize', fitCanvas);
-
-buildGrid();
-fitCanvas();
+buildGrid(); fitCanvas();
 const hashNum = parseInt(location.hash.replace('#', ''), 10);
 goTo(Number.isFinite(hashNum) ? hashNum : 1);
 </script>
