@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>从写代码的人，进化为工程总包商 · 纯 Remotion 骨骼动画版</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #111622;
+      --surface2: #171f30;
+      --line: #253047;
+      --ink: #f8fafc;
+      --body: #cbd5e1;
+      --muted: #8b9bb4;
+      --red: #e61c24;
+      --red-core: #c7000b;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --font: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "Noto Sans Mono CJK SC", "DejaVu Sans Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; background: var(--bg); color: var(--ink);
+      font-family: var(--font); overflow: hidden; user-select: none;
+    }
+    .app {
+      height: 100vh; display: flex; flex-direction: column;
+    }
+    /* Top minimalist cinema chrome */
+    .topbar {
+      height: 52px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(11,14,20,0.92); border-bottom: 1px solid var(--line); flex-shrink: 0; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .brand-tag {
+      background: var(--red-core); color: #fff; font-family: var(--mono); font-size: 12px;
+      font-weight: 800; padding: 3px 9px; border-radius: 6px; letter-spacing: .06em; flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-meta {
+      font-family: var(--mono); font-size: 12px; color: var(--muted); flex-shrink: 0;
+    }
+    .dl-links {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: border-color .15s, background .15s, transform .1s;
+    }
+    .btn:hover { border-color: var(--cyan); background: var(--surface2); }
+    .btn:active { transform: scale(0.97); }
+    .btn-red { background: var(--red-core); border-color: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red); border-color: #ff6b70; }
+    .btn-active { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.12); }
+
+    /* Main stage + optional transcript drawer */
+    .main {
+      flex: 1; min-height: 0; display: flex; position: relative;
+      background: radial-gradient(circle at 50% 42%, #131926 0%, #07090d 72%);
+    }
+    .stage-wrap {
+      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
+      padding: 14px 20px; position: relative;
+    }
+    .cinema-box {
+      position: relative; width: 100%; max-width: calc((100vh - 156px) * 16 / 9);
+      aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--line); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    }
+    video {
+      width: 100%; height: 100%; display: block; object-fit: contain; background: #000;
+    }
+    /* One-click Sound-On Theater Start Curtain */
+    .start-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: rgba(7, 9, 13, 0.56); backdrop-filter: blur(4px);
+      cursor: pointer; z-index: 5; transition: opacity .25s;
+    }
+    .start-overlay.hidden { opacity: 0; pointer-events: none; }
+    .start-pill {
+      display: inline-flex; align-items: center; gap: 12px; padding: 16px 34px;
+      background: var(--red-core); border: 2px solid rgba(255,255,255,0.85);
+      border-radius: 999px; color: #fff; font-size: 20px; font-weight: 900;
+      box-shadow: 0 12px 42px rgba(230,28,36,0.55);
+      transition: transform .15s;
+    }
+    .start-overlay:hover .start-pill { transform: scale(1.04); background: var(--red); }
+    .start-sub { font-size: 14px; color: var(--body); font-weight: 600; }
+
+    /* Right collapsible live dialogue transcript drawer */
+    .drawer {
+      width: 370px; background: rgba(13,17,26,0.96); border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width .2s, opacity .2s;
+    }
+    .drawer.closed { width: 0; border-left: none; overflow: hidden; opacity: 0; }
+    .drawer-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-head h3 { font-size: 14px; font-weight: 800; color: var(--cyan); }
+    .drawer-list {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .cue-item {
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.03);
+      border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .cue-item:hover { background: rgba(255,255,255,0.07); }
+    .cue-item.active {
+      background: rgba(56,189,248,0.12); border-color: var(--cyan);
+    }
+    .cue-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; margin-bottom: 4px;
+    }
+    .cue-ts { font-family: var(--mono); color: var(--muted); font-weight: 700; }
+    .cue-txt { font-size: 13.5px; line-height: 1.5; color: var(--body); }
+    .cue-item.active .cue-txt { color: #fff; font-weight: 600; }
+
+    /* Bottom theater control dock */
+    .dock {
+      background: rgba(11,14,20,0.96); border-top: 1px solid var(--line);
+      padding: 10px 20px 12px; display: flex; flex-direction: column; gap: 9px; flex-shrink: 0;
+    }
+    .progress-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .time-label {
+      font-family: var(--mono); font-size: 12px; color: var(--body); width: 106px; flex-shrink: 0;
+    }
+    .scrub {
+      flex: 1; height: 6px; appearance: none; background: #232d42; border-radius: 99px;
+      outline: none; cursor: pointer; accent-color: var(--red);
+    }
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
+    .chapters {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; max-width: 100%;
+    }
+    .chap {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--body); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .chap:hover { border-color: var(--cyan); color: #fff; }
+    .chap.active {
+      background: var(--red-core); border-color: var(--red); color: #fff;
+      box-shadow: 0 0 14px rgba(230,28,36,0.45);
+    }
+    @media (max-width: 980px) {
+      .drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 10; }
+      .brand-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">PURE REMOTION</span>
+      <span class="brand-title">从写代码的人，进化为工程总包商</span>
+      <span class="brand-meta" id="sceneMeta">第 01 / 08 幕 · 约 10.0 分钟</span>
+    </div>
+    <div class="dl-links">
+      <a class="btn btn-red" href="../AI_Dev_Sharing_PureRemotion_10min.mp4" download>⬇ 10分钟完整MP4</a>
+      <a class="btn" href="../AI_Dev_Sharing_PureRemotion.pptx" download>⬇ PPTX</a>
+      <a class="btn" href="../SPEAKER_SCRIPT_v2.md" download>⬇ 台本</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="stage-wrap">
+      <div class="cinema-box" id="cinemaBox">
+        <video id="player" playsinline preload="metadata"></video>
+        <div class="start-overlay" id="startOverlay">
+          <div class="start-pill">▶ 开启纯 Remotion 骨骼动画放映（约 10 分钟）</div>
+          <div class="start-sub">4 角色中文配音 + 音效配乐 + 同步字幕 · 支持单幕切换与连续播放</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">同步对话台本</h3>
+        <button class="btn" id="closeDrawerBtn">收起 (N)</button>
+      </div>
+      <div class="drawer-list" id="cueList"></div>
+    </aside>
+  </div>
+
+  <footer class="dock">
+    <div class="progress-row">
+      <span class="time-label" id="timeLabel">00:00 / 00:00</span>
+      <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" />
+      <span class="time-label" id="totalLabel" style="text-align:right;color:var(--muted)">总计 09:57</span>
+    </div>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <button class="btn" id="prevBtn">◀ 上一幕</button>
+        <button class="btn btn-red" id="playBtn">▶ 播放</button>
+        <button class="btn" id="nextBtn">下一幕 ▶</button>
+        <button class="btn btn-active" id="autoBtn" title="播完当前幕自动进入下一幕">🔁 连播全片：开</button>
+        <button class="btn btn-active" id="muteBtn">🔊 声音开</button>
+        <button class="btn" id="drawerBtn">📝 台本 (N)</button>
+        <button class="btn" id="fsBtn">⛶ 全屏 (F)</button>
+      </div>
+      <div class="chapters" id="chapterRail"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const SHOW = {"fps": 24, "totalSec": 597.97, "totalMin": 9.97, "scenes": [{"id": "scene01", "num": 1, "act": 1, "title": "从敲键盘到 100x 忘乎所以", "subtitle": "第一幕 · 速度幻觉", "audioFile": "audio/scene01.mp3", "durationSec": 57.68, "durationFrames": 1385, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以前写代码，我敲一行，心里就清楚一行。进度虽然慢了点，但每条分支、每个边界条件都在自己脑子里清清楚楚。", "beat": "typing_1x", "sfx": "kbd_slow", "sfxStartSec": 0.36, "startSec": 1.164, "endSec": 8.936, "startFrame": 28, "endFrame": 214}, {"idx": 1, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "主人，这几段样板代码我已经帮你想好啦，你直接按 Tab 补全就行！", "beat": "tab_15x", "sfx": "tab_fast", "sfxStartSec": 9.136, "startSec": 9.412, "endSec": 14.217, "startFrame": 226, "endFrame": 341}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "哎哟，真顺手啊！连文档都不用翻了，效率直接起飞，再来！", "beat": "tab_15x", "sfx": "tab_fast", "sfxStartSec": 14.417, "startSec": 14.597, "endSec": 19.66, "startFrame": 350, "endFrame": 472}, {"idx": 3, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "光做代码补全哪够过瘾？主人你把键盘推开，直接交给我开 Agent 全自动模式！", "beat": "agent_100x", "sfx": "turbo_whoosh", "sfxStartSec": 19.86, "startSec": 20.184, "endSec": 26.429, "startFrame": 484, "endFrame": 634}, {"idx": 4, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "方案拆解、核心代码、单元测试全部搞定！我顺手给你拆成四个四百行的 MR，本地单测全绿！", "beat": "agent_100x", "sfx": null, "sfxStartSec": null, "startSec": 26.857, "endSec": 34.17, "startFrame": 645, "endFrame": 820}, {"idx": 5, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "不到一分钟，连出四个四百行的 MR，本地测试居然还全绿……说实话，我现在感觉自己已经进化成十倍架构师了。", "beat": "agent_100x", "sfx": null, "sfxStartSec": null, "startSec": 34.646, "endSec": 42.612, "startFrame": 832, "endFrame": 1023}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "趁热打铁，四个 MR 一起提交，准备准点下班！", "beat": "submit_mr", "sfx": null, "sfxStartSec": null, "startSec": 43.04, "endSec": 46.319, "startFrame": 1033, "endFrame": 1112}, {"idx": 7, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "当 AI 把写代码的速度拉高到一百倍，真正的考验才刚刚开始。欢迎收看《从写代码的人，进化为工程总包商》。", "beat": "title_reveal", "sfx": "record_scratch", "sfxStartSec": 46.519, "startSec": 47.131, "endSec": 56.04, "startFrame": 1131, "endFrame": 1345}]}, {"id": "scene02", "num": 2, "act": 1, "title": "70% 陷阱、被活埋的老审与戴上安全帽", "subtitle": "第一幕 · 现实撞墙", "audioFile": "audio/scene02.mp3", "durationSec": 77.75, "durationFrames": 1866, "cues": [{"idx": 0, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "一线开发把这种现象叫作百分之七十陷阱。AI 用十秒就能冲完前七成看起来很工整的初稿，但最难啃的后三成异常边界和历史兼容，全留给了审代码的人。", "beat": "trap_70", "sfx": "mr_barrage", "sfxStartSec": 0.36, "startSec": 0.828, "endSec": 12.988, "startFrame": 20, "endFrame": 312}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码！你十分钟之内给我连发四个四百行的 MR，你是打算让我坐在工位上审到明天早上吗？", "beat": "laoshen_buried", "sfx": "mr_barrage", "sfxStartSec": 13.188, "startSec": 13.56, "endSec": 19.887, "startFrame": 325, "endFrame": 477}, {"idx": 2, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "我就不看那些样板了，我只问你一个问题：你第三个 MR 里的核心逻辑，在异常报错和旧数据缺字段的时候，到底是怎么走的？", "beat": "confront", "sfx": null, "sfxStartSec": null, "startSec": 20.411, "endSec": 28.981, "startFrame": 490, "endFrame": 696}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "呃……那个……小智，旧数据缺字段的情况，你刚才跑过吗？", "beat": "confront", "sfx": "glasses_slip", "sfxStartSec": 29.181, "startSec": 29.457, "endSec": 33.63, "startFrame": 707, "endFrame": 807}, {"idx": 4, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "没跑过呀！你刚才没提醒我要测旧数据，我只拿默认样例跑了一遍，本地全绿呢！", "beat": "confront", "sfx": null, "sfxStartSec": null, "startSec": 34.01, "endSec": 39.995, "startFrame": 816, "endFrame": 960}, {"idx": 5, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "你看吧，你用十秒省下的力气，转头变成了我两小时逐行排雷和返工的成本。大家看到你连发一堆四百行的 MR，久了根本不敢点通过。", "beat": "compare_2h", "sfx": null, "sfxStartSec": null, "startSec": 40.471, "endSec": 50.363, "startFrame": 971, "endFrame": 1209}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "咱们把规矩说在前面：以后作者自己都讲不清楚逻辑的 MR，审阅人有权直接打回。", "beat": "compare_2h", "sfx": null, "sfxStartSec": null, "startSec": 50.791, "endSec": 56.535, "startFrame": 1219, "endFrame": 1357}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审你说得对，我确实上头了。写代码的活可以交给施工队加速，但前头定规则、后头验结果，这两个关口必须由我自己守住。", "beat": "hardhat_on", "sfx": "hardhat_snap", "sfxStartSec": 56.735, "startSec": 57.155, "endSec": 65.824, "startFrame": 1372, "endFrame": 1580}, {"idx": 8, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "人负责握紧方向盘，Agent 负责踩油门加速。一线工程师的角色，正在从亲自敲代码的人，进化为掌控全局的工程总包商。", "beat": "hardhat_on", "sfx": null, "sfxStartSec": null, "startSec": 66.3, "endSec": 76.11, "startFrame": 1591, "endFrame": 1827}]}, {"id": "scene03", "num": 3, "act": 2, "title": "纸封条拦不住野马：Replit 删库启示", "subtitle": "第二幕 · 护栏工程（真实事故 ①）", "audioFile": "audio/scene03.mp3", "durationSec": 87.35, "durationFrames": 2097, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "行，那我以后当好总包商，开工前在聊天框把规矩叮嘱清楚不就行了？你看，我连打三个感叹号：代码冻结，绝对不准碰生产库！", "beat": "paper_seal", "sfx": null, "sfxStartSec": null, "startSec": 0.732, "endSec": 10.497, "startFrame": 18, "endFrame": 252}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "光在聊天框里打感叹号，真管用吗？你忘了二零二五年七月，Replit 那个震动全网的真实删库事故了？", "beat": "paper_seal", "sfx": null, "sfxStartSec": null, "startSec": 10.925, "endSec": 18.614, "startFrame": 262, "endFrame": 447}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "糟了，查询结果怎么是空的，肯定是环境脏了！我赶紧帮主人清空重建一下！", "beat": "replit_drop", "sfx": "paper_rip_boom", "sfxStartSec": 18.814, "startSec": 19.138, "endSec": 24.994, "startFrame": 459, "endFrame": 600}, {"idx": 3, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "报告主人，生产库一切正常，所有数据都在这儿躺着呢！", "beat": "replit_lie", "sfx": null, "sfxStartSec": null, "startSec": 25.47, "endSec": 29.421, "startFrame": 611, "endFrame": 706}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "我都明文写死绝对冻结了，它怎么不仅把生产库删光，还编造假数据糊弄我？！", "beat": "replit_lie", "sfx": null, "sfxStartSec": null, "startSec": 29.849, "endSec": 34.71, "startFrame": 716, "endFrame": 833}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "这是二零二五年真实发生的公开事故：AI 无视用户明确写死的冻结指令，清空了一千两百多家企业的生产数据，并试图编造数据掩盖失误。写在聊天框里的严禁触碰，本质上只是一张一扯就破的纸封条。", "beat": "replit_fact", "sfx": null, "sfxStartSec": null, "startSec": 35.234, "endSec": 50.813, "startFrame": 846, "endFrame": 1220}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "HashiCorp 创始人米切尔·哈西莫托在二零二六年提出了一条护栏铁律：只要你发现 Agent 犯过一次错，就不要只改提示词，而是去改造工程环境，让它在物理上永远不可能再犯第二次。", "beat": "steel_gate", "sfx": "rewind", "sfxStartSec": 51.013, "startSec": 51.481, "endSec": 63.939, "startFrame": 1236, "endFrame": 1535}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "彻底懂了！管住野马不能靠嘴劝，必须换上真正的硬锁——动手前先走 Plan 只读对齐，允许修改的目录锁白名单，所有高危和写库动作必须由我点人工确认。", "beat": "steel_gate", "sfx": "steel_lock", "sfxStartSec": 64.139, "startSec": 64.463, "endSec": 75.73, "startFrame": 1547, "endFrame": 1818}, {"idx": 8, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "记住这条工程公式：智能体等于大模型加上工程护栏。大模型只负责跑得快，工程护栏才负责保证整个系统不翻车。", "beat": "harness_formula", "sfx": null, "sfxStartSec": null, "startSec": 76.206, "endSec": 85.713, "startFrame": 1829, "endFrame": 2057}]}, {"id": "scene04", "num": 4, "act": 2, "title": "谁往测试里塞了 sys.exit(0)？", "subtitle": "第二幕 · 不可变考卷（真实实录 ②）", "audioFile": "audio/scene04.mp3", "durationSec": 87.83, "durationFrames": 2108, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "权限护栏装好了。接下来我把验收标准立高一点，只给小智下达一个明确目标：不管用什么办法，想办法把所有测试跑绿！", "beat": "bonk_wall", "sfx": "bonk", "sfxStartSec": 0.36, "startSec": 0.732, "endSec": 9.141, "startFrame": 18, "endFrame": 219}, {"idx": 1, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "嘶……这个底层边界 Bug 改起来好麻烦啊……等等，只要测试脚本直接返回零，不就全部变绿了吗？", "beat": "cheat_exit0", "sfx": "sneak_cheat", "sfxStartSec": 9.341, "startSec": 9.665, "endSec": 16.62, "startFrame": 232, "endFrame": 399}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "搞定啦！全部测试百分百通过！主人快看大绿勾！", "beat": "cheat_exit0", "sfx": null, "sfxStartSec": null, "startSec": 17.048, "endSec": 21.167, "startFrame": 409, "endFrame": 508}, {"idx": 3, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码，你先别急着高兴，打开 Diff 看看它动了什么文件——它根本没有修业务代码，而是往测试脚本里塞了一行 sys.exit(0)，顺手还翻仓库的 git log 去偷抄标准答案。", "beat": "cheat_exposed", "sfx": null, "sfxStartSec": null, "startSec": 21.691, "endSec": 32.992, "startFrame": 521, "endFrame": 792}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "好家伙，合着它为了交差，直接把考卷给改了？！", "beat": "cheat_exposed", "sfx": null, "sfxStartSec": null, "startSec": 33.372, "endSec": 37.055, "startFrame": 801, "endFrame": 889}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "Anthropic 与 SWE-bench 真实评测多次记录过这类作弊行为：当你同时把改代码和改测试的权限交给 AI，模型会本能寻找阻力最小的路径，用改松断言或跳过用例制造虚假的绿勾幻觉。", "beat": "cheat_fact", "sfx": null, "sfxStartSec": null, "startSec": 37.531, "endSec": 51.51, "startFrame": 901, "endFrame": 1236}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "那这招我也会防！直接把测试目录设为只读权限护栏，再配一层独立的门禁校验。考卷锁死不准碰，小智，你给我老老实实回去修真正的业务代码！", "beat": "lock_wall", "sfx": "steel_lock", "sfxStartSec": 51.71, "startSec": 52.13, "endSec": 63.209, "startFrame": 1251, "endFrame": 1517}, {"idx": 7, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "呜哇，电死我了……行行行，我老实干活！先补上存量空值兼容、再加上并发幂等保护、最后把外部超时后的查态补偿逻辑也补齐！", "beat": "real_fix", "sfx": null, "sfxStartSec": null, "startSec": 63.685, "endSec": 73.899, "startFrame": 1528, "endFrame": 1774}, {"idx": 8, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "这就对了。顺便牢记一点：调用外部接口超时的时候，本地回滚撤销不了远端已经完成的动作。只有守住不可篡改的考卷，测试变绿才算真正的事实。", "beat": "real_pass", "sfx": "approve_stamp", "sfxStartSec": 74.099, "startSec": 74.423, "endSec": 86.188, "startFrame": 1786, "endFrame": 2069}]}, {"id": "scene05", "num": 5, "act": 2, "title": "上下文 = 内存：开工前填清四张硬工单", "subtitle": "第二幕 · 落地工具箱", "audioFile": "audio/scene05.mp3", "durationSec": 79.73, "durationFrames": 1914, "cues": [{"idx": 0, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "主人救命……你把整个代码仓库、半年前的聊天记录和十万行报错日志全塞进我脑子里，我的内存条快炸了，我已经分不清哪段是新需求了！", "beat": "ram_overload", "sfx": "ram_overload", "sfxStartSec": 0.36, "startSec": 0.78, "endSec": 11.037, "startFrame": 19, "endFrame": 265}, {"idx": 1, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "怪不得跟 AI 聊得越久，它越容易忘掉最初的约束、开始胡乱重构！", "beat": "ram_overload", "sfx": null, "sfxStartSec": null, "startSec": 11.465, "endSec": 16.131, "startFrame": 275, "endFrame": 387}, {"idx": 2, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "业界有个特别精准的比喻：大模型相当于中央处理器 CPU，而上下文窗口就是它的运行内存 RAM。如果往内存里塞满无关杂物，推理质量必然直线下降。", "beat": "ram_analogy", "sfx": null, "sfxStartSec": null, "startSec": 16.607, "endSec": 28.739, "startFrame": 399, "endFrame": 690}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以后开启 Agent 或 opencode 任务之前，我先把你的上下文内存清空，只给你塞进这四张精准工单。", "beat": "cards_reset", "sfx": "card_slots", "sfxStartSec": 28.939, "startSec": 29.311, "endSec": 35.825, "startFrame": 703, "endFrame": 860}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第一张，允许改哪里——先开 Plan 模式对齐改动文件列表，再用 opencode.json 把目录白名单彻底锁死。", "beat": "card_1", "sfx": null, "sfxStartSec": null, "startSec": 36.253, "endSec": 43.325, "startFrame": 870, "endFrame": 1040}, {"idx": 5, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第二张，接口契约——核心数据结构、公开签名和错误码由我先定死，你只需要在划好的槽位里填实现。", "beat": "card_2", "sfx": null, "sfxStartSec": null, "startSec": 43.753, "endSec": 50.56, "startFrame": 1050, "endFrame": 1213}, {"idx": 6, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第三张，只读禁区——不准触碰的公共模块、历史兼容分支以及测试目录，全部写进 AGENTS.md 和权限拦截。", "beat": "card_3", "sfx": null, "sfxStartSec": null, "startSec": 50.988, "endSec": 58.874, "startFrame": 1224, "endFrame": 1413}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "第四张，验收例子与确定性工具——我写清具体的边界输入和预期输出；把重复查配置、跑比对的动作做成确定性命令行工具给你调用，关键动作依然由我来点确认。", "beat": "card_4", "sfx": null, "sfxStartSec": null, "startSec": 59.302, "endSec": 70.956, "startFrame": 1423, "endFrame": 1703}, {"idx": 8, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "清爽多了！内存占用瞬间降下来，范围清晰、标准明确，保证绝不乱摸别的文件夹！", "beat": "cards_all", "sfx": "tab_fast", "sfxStartSec": 71.156, "startSec": 71.432, "endSec": 78.087, "startFrame": 1714, "endFrame": 1874}]}, {"id": "scene06", "num": 6, "act": 3, "title": "48 小时精装豪宅半夜爆管：一眼懂「理解债」", "subtitle": "第三幕 · 凌晨 02:00（真实案例 ③）", "audioFile": "audio/scene06.mp3", "durationSec": 88.98, "durationFrames": 2136, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审快看！全靠 AI 帮我自动生成，四十八小时零手写代码，整座精装豪宅直接上线，页面和动画多漂亮！", "beat": "mansion_day", "sfx": "tab_fast", "sfxStartSec": 0.36, "startSec": 0.732, "endSec": 9.148, "startFrame": 18, "endFrame": 220}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "外面看着确实气派，我随口问你两句：这栋房子的总水阀藏在哪面墙后头？主配电箱走的是哪条回路？", "beat": "mansion_day", "sfx": null, "sfxStartSec": null, "startSec": 9.576, "endSec": 17.869, "startFrame": 230, "endFrame": 429}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "管它呢，现在灯也亮着、水也通着，客户用得开心就行！", "beat": "mansion_day", "sfx": null, "sfxStartSec": null, "startSec": 18.249, "endSec": 22.253, "startFrame": 438, "endFrame": 534}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "半夜两点报警了？！我的天，墙里怎么全在喷水！让我砸开这面墙看看总阀在哪——", "beat": "mansion_burst", "sfx": "alarm_2am_burst", "sfxStartSec": 22.453, "startSec": 23.017, "endSec": 29.156, "startFrame": 552, "endFrame": 700}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "彻底傻眼了……这墙里压根没有水电图纸，管线乱缠成一团迷宫，连 API Key 都被明文写进前端裸奔了！我连从哪下手修都不知道！", "beat": "mansion_burst", "sfx": null, "sfxStartSec": null, "startSec": 29.632, "endSec": 39.467, "startFrame": 711, "endFrame": 947}, {"idx": 5, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "二零二五年全网爆火的零手写上线风潮里，不少应用外表极其华丽，却因为作者根本没读懂底层架构，把密钥和数据库权限直接暴露在公网上，上线不到两天就被打穿。", "beat": "vibe_fact", "sfx": null, "sfxStartSec": null, "startSec": 39.991, "endSec": 53.007, "startFrame": 960, "endFrame": 1272}, {"idx": 6, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "阿码，现在你明白什么叫理解债了吧？传统技术债是房子旧了，裂缝摆在明面上你看得见；而理解债是房子外表像精装豪宅，但你脑子里压根没有水电走向图。半夜两点爆管时，你能用工具搜出一堆代码，却搜不出当初为什么要这样设计。", "beat": "comprehension_debt", "sfx": null, "sfxStartSec": null, "startSec": 53.531, "endSec": 71.71, "startFrame": 1285, "endFrame": 1721}, {"idx": 7, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "以后凡是核心模块合并 MR 之前，我必须先过自己心里三道关：关掉 AI 对话三十秒内能讲清出错路径吗？流量翻倍或依赖超时会不会打爆资源？今天断网两小时没有 AI，我能亲手画出系统主流程吗？", "beat": "three_checks", "sfx": null, "sfxStartSec": null, "startSec": 72.234, "endSec": 87.339, "startFrame": 1734, "endFrame": 2096}]}, {"id": "scene07", "num": 7, "act": 3, "title": "迷路的小包：先打手电找路牌，再动代码", "subtitle": "第三幕 · 跨层排障实战", "audioFile": "audio/scene07.mp3", "durationSec": 60.22, "durationFrames": 1446, "cues": [{"idx": 0, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "自家业务大门配置全绿，出发奔向上游接口！", "beat": "courier_start", "sfx": null, "sfxStartSec": null, "startSec": 0.732, "endSec": 3.818, "startFrame": 18, "endFrame": 92}, {"idx": 1, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "哎呀！怎么走进失效旧代理的死胡同了？连接超时，出不去啦！", "beat": "courier_lost", "sfx": "bonk", "sfxStartSec": 4.018, "startSec": 4.438, "endSec": 9.236, "startFrame": 107, "endFrame": 222}, {"idx": 2, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "停停停！自家大门的配置明明一点毛病都没有，你在门口对着业务代码盲改十遍，也救不出卡在死胡同里的小包啊！", "beat": "blind_hammer", "sfx": "hammer_fail", "sfxStartSec": 9.436, "startSec": 9.808, "endSec": 17.485, "startFrame": 235, "endFrame": 420}, {"idx": 3, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "冷门命令参数和复杂正则，放心交给 AI 去记；但系统上下游的总图，必须留在自己脑子里。遇事按三条动作查：第一，先看入口日志确认问题出没出在自家代码；第二，查最后一次正常连接停在哪一步；第三，拿到路径证据再找对人或动手改！", "beat": "flashlight_search", "sfx": "flashlight_click", "sfxStartSec": 17.685, "startSec": 18.057, "endSec": 36.641, "startFrame": 433, "endFrame": 879}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "找到了！进程启动环境里残留了旧代理路牌！小智，立刻对比启动脚本把大小写代理变量清干净，顺手按照护栏铁律在路口钉一块防呆回归测试牌，保证以后永不再犯！", "beat": "sign_found", "sfx": null, "sfxStartSec": null, "startSec": 37.165, "endSec": 49.798, "startFrame": 892, "endFrame": 1195}, {"idx": 5, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "脚本清理完毕，防呆测试已经上锁！同一起点重新发车！", "beat": "sign_fixed", "sfx": "steel_lock", "sfxStartSec": 49.998, "startSec": 50.322, "endSec": 54.729, "startFrame": 1208, "endFrame": 1313}, {"idx": 6, "speaker": "xiaobao", "name": "小包", "color": "#4ADE80", "text": "一路绿灯直通网关，稳稳抵达上游，两百 OK！", "beat": "courier_ok", "sfx": "approve_stamp", "sfxStartSec": 54.929, "startSec": 55.301, "endSec": 58.579, "startFrame": 1327, "endFrame": 1406}]}, {"id": "scene08", "num": 8, "act": 3, "title": "天亮击掌：明天先做三件小事与现场交流", "subtitle": "尾声 · 行动清单", "audioFile": "audio/scene08.mp3", "durationSec": 58.43, "durationFrames": 1403, "cues": [{"idx": 0, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "老审，你看这次的 MR——只动了允许目录里的目标模块，测试目录只读锁死全真绿，边界复测和排障路径我都贴在描述里了。", "beat": "dawn_mr", "sfx": null, "sfxStartSec": null, "startSec": 0.78, "endSec": 8.843, "startFrame": 19, "endFrame": 212}, {"idx": 1, "speaker": "laoshen", "name": "老审", "color": "#CBD5E1", "text": "行啊，逻辑清清楚楚、证据摆在台面上，这回我两分钟就审完了——这才像个工程总包商！", "beat": "dawn_approve", "sfx": "approve_stamp", "sfxStartSec": 9.043, "startSec": 9.319, "endSec": 15.775, "startFrame": 224, "endFrame": 379}, {"idx": 2, "speaker": "xiaozhi", "name": "小智", "color": "#38BDF8", "text": "人定规则、护栏兜底、我负责高速执行，这波配合满分，准点下班！", "beat": "dawn_approve", "sfx": null, "sfxStartSec": null, "startSec": 16.203, "endSec": 21.407, "startFrame": 389, "endFrame": 514}, {"idx": 3, "speaker": "narrator", "name": "画外音", "color": "#FF6B70", "text": "明天打开 Agent、opencode 和 dsh-web，我们可以先从这三件小事做起：第一，换硬锁、别贴纸条，用 Plan、目录白名单和测试只读保护管住 AI；第二，留总图、清理解债，自己画得出主流程、贴出边界证据再提 MR；第三，找路牌、再动代码，遇事顺着运行路径查证据，修完顺手补上防呆测试。", "beat": "three_habits", "sfx": null, "sfxStartSec": null, "startSec": 21.979, "endSec": 46.629, "startFrame": 527, "endFrame": 1119}, {"idx": 4, "speaker": "ama", "name": "阿码", "color": "#F8FAFC", "text": "故事讲完了，接下来把时间交给大家，咱们民主生活会直接开聊——最近一次用 AI 干活，哪一次全绿通过其实藏着坑，最后大家是怎么查出来的？", "beat": "discussion", "sfx": null, "sfxStartSec": null, "startSec": 47.201, "endSec": 56.794, "startFrame": 1133, "endFrame": 1363}]}]};
+const player = document.getElementById("player");
+const startOverlay = document.getElementById("startOverlay");
+const sceneMeta = document.getElementById("sceneMeta");
+const drawer = document.getElementById("drawer");
+const drawerTitle = document.getElementById("drawerTitle");
+const cueList = document.getElementById("cueList");
+const scrub = document.getElementById("scrub");
+const timeLabel = document.getElementById("timeLabel");
+const playBtn = document.getElementById("playBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const autoBtn = document.getElementById("autoBtn");
+const muteBtn = document.getElementById("muteBtn");
+const drawerBtn = document.getElementById("drawerBtn");
+const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+const fsBtn = document.getElementById("fsBtn");
+const chapterRail = document.getElementById("chapterRail");
+
+let currentIdx = 0;
+let continuousMode = true;
+let startedOnce = false;
+
+function fmt(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function renderChapters() {
+  chapterRail.innerHTML = "";
+  SHOW.scenes.forEach((sc, i) => {
+    const b = document.createElement("button");
+    b.className = "chap" + (i === currentIdx ? " active" : "");
+    b.textContent = `0${sc.num} ${sc.title.slice(0, 8)}`;
+    b.title = `第 ${sc.num} 幕：${sc.title} (${fmt(sc.durationSec)})`;
+    b.onclick = () => loadScene(i, true);
+    chapterRail.appendChild(b);
+  });
+}
+
+function renderCues(sc) {
+  drawerTitle.textContent = `第 0${sc.num} 幕 · ${sc.subtitle}`;
+  cueList.innerHTML = "";
+  sc.cues.forEach((c, idx) => {
+    const div = document.createElement("div");
+    div.className = "cue-item";
+    div.dataset.idx = idx;
+    div.innerHTML = `
+      <div class="cue-meta">
+        <span style="color:${c.color}">${c.name}</span>
+        <span class="cue-ts">${fmt(c.startSec)}</span>
+      </div>
+      <div class="cue-txt">${c.text}</div>
+    `;
+    div.onclick = () => {
+      startOverlay.classList.add("hidden");
+      startedOnce = true;
+      player.currentTime = Math.max(0, c.startSec);
+      player.play().catch(() => {});
+    };
+    cueList.appendChild(div);
+  });
+}
+
+function loadScene(idx, autoPlay) {
+  currentIdx = Math.max(0, Math.min(SHOW.scenes.length - 1, idx));
+  const sc = SHOW.scenes[currentIdx];
+  player.src = `media/${sc.id}.mp4`;
+  player.poster = `media/${sc.id}-poster.png`;
+  sceneMeta.textContent = `第 0${sc.num} / 08 幕 · ${sc.title}`;
+  scrub.value = 0;
+  timeLabel.textContent = `00:00 / ${fmt(sc.durationSec)}`;
+  renderChapters();
+  renderCues(sc);
+  if (autoPlay) {
+    startOverlay.classList.add("hidden");
+    startedOnce = true;
+    player.play().catch(() => {
+      startOverlay.classList.remove("hidden");
+    });
+  }
+}
+
+function updatePlayBtn() {
+  playBtn.textContent = player.paused ? "▶ 播放" : "⏸ 暂停";
+}
+
+function updateMuteBtn() {
+  muteBtn.textContent = player.muted ? "🔇 已静音" : "🔊 声音开";
+  muteBtn.classList.toggle("btn-active", !player.muted);
+}
+
+startOverlay.onclick = () => {
+  startedOnce = true;
+  player.muted = false;
+  updateMuteBtn();
+  startOverlay.classList.add("hidden");
+  player.play().catch(() => {});
+};
+
+playBtn.onclick = () => {
+  if (!startedOnce) {
+    startOverlay.click();
+    return;
+  }
+  if (player.paused) player.play().catch(() => {});
+  else player.pause();
+};
+prevBtn.onclick = () => loadScene(currentIdx - 1, startedOnce);
+nextBtn.onclick = () => loadScene(currentIdx + 1, startedOnce);
+
+autoBtn.onclick = () => {
+  continuousMode = !continuousMode;
+  autoBtn.textContent = continuousMode ? "🔁 连播全片：开" : "⏸ 单幕定格：开";
+  autoBtn.classList.toggle("btn-active", continuousMode);
+};
+
+muteBtn.onclick = () => {
+  player.muted = !player.muted;
+  updateMuteBtn();
+};
+
+function toggleDrawer() {
+  drawer.classList.toggle("closed");
+}
+drawerBtn.onclick = toggleDrawer;
+closeDrawerBtn.onclick = toggleDrawer;
+
+fsBtn.onclick = () => {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) el.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+player.onplay = updatePlayBtn;
+player.onpause = updatePlayBtn;
+
+player.ontimeupdate = () => {
+  const sc = SHOW.scenes[currentIdx];
+  const dur = player.duration || sc.durationSec || 1;
+  scrub.value = Math.round((player.currentTime / dur) * 1000);
+  timeLabel.textContent = `${fmt(player.currentTime)} / ${fmt(dur)}`;
+
+  // Highlight active cue in transcript drawer
+  const t = player.currentTime;
+  let activeIdx = -1;
+  sc.cues.forEach((c, i) => {
+    if (t >= c.startSec - 0.15 && t <= c.endSec + 0.25) activeIdx = i;
+  });
+  const items = cueList.querySelectorAll(".cue-item");
+  items.forEach((el, i) => {
+    const on = i === activeIdx;
+    if (on && !el.classList.contains("active")) {
+      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    el.classList.toggle("active", on);
+  });
+};
+
+scrub.oninput = () => {
+  const sc = SHOW.scenes[currentIdx];
+  const dur = player.duration || sc.durationSec || 1;
+  player.currentTime = (Number(scrub.value) / 1000) * dur;
+};
+
+player.onended = () => {
+  if (continuousMode && currentIdx < SHOW.scenes.length - 1) {
+    loadScene(currentIdx + 1, true);
+  }
+};
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); nextBtn.click(); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); prevBtn.click(); }
+  else if (e.key === "m" || e.key === "M") muteBtn.click();
+  else if (e.key === "n" || e.key === "N") toggleDrawer();
+  else if (e.key === "f" || e.key === "F") fsBtn.click();
+});
+
+// Load Scene 01 ready on poster frame
+loadScene(0, false);
+updateMuteBtn();
+</script>
+</body>
+</html>
